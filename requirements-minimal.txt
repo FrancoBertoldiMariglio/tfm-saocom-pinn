@@ -2,7 +2,18 @@
 # El stack completo (PyTorch, DeepXDE, SpiceyPy, etc.) se instalará después
 # en pyproject.toml cuando arranquemos los modelos.
 
+# Descarga de datos
 sgp4>=2.23
 requests>=2.31
 python-dotenv>=1.0
+
+# Análisis y visualización (notebook 01-eda)
 pandas>=2.1
+numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+plotly>=6.0           # gráficos 3D interactivos (Tierra + órbita)
+
+# Jupyter (probablemente ya instalado en el entorno conda)
+ipykernel>=6.29
+jupyterlab>=4.0

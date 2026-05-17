@@ -45,3 +45,47 @@
 - Decidir librerías de visualización (Plotly para 3D interactivo? Cartopy para ground track? — pendiente discusión).
 
 ---
+
+## 2026-05-17 — Sesión 2 (continuación): notebook 01-EDA + visualizaciones 3D
+
+**Asistente:** Claude Opus 4.7 (Claude Code CLI), modo "explanatory output".
+
+**Propósito de la sesión:**
+- Inicializar `git` con la estructura ya estable (primer commit `376b3ec`).
+- Construir el notebook `01-eda-tles-saocom.ipynb` con las visualizaciones obligatorias de CLAUDE.md §9.
+- Evaluar opciones de visualización 3D Tierra+órbita y elegir stack.
+- Ejecutar el notebook end-to-end y validar artefactos.
+
+**Archivos creados/modificados:**
+- `notebooks/01-eda-tles-saocom.ipynb` (22 celdas: 10 markdown, 12 código).
+- `notebooks/figures/01-eda/` (5 artefactos, gitignored): 3 PNG + 2 HTML interactivos.
+- `requirements-minimal.txt` (agregadas: `numpy`, `matplotlib`, `seaborn`, `plotly`, `ipykernel`, `jupyterlab`).
+
+**Aporte concreto de la IA:**
+- **Comparativa de 6 librerías** para visualización Tierra+órbita (Plotly / Cartopy / Poliastro / PyVista / matplotlib 3D / Cesium) con trade-offs explícitos. Recomendación: Plotly + matplotlib/seaborn por balance interactividad ↔ deps de sistema (descartar Cartopy por PROJ/GEOS en macOS, diferir Poliastro hasta §6 modelado).
+- **Diseño del notebook** en 6 secciones lógicas: setup / evolución temporal+maniobras / contexto solar / 3D Tierra+órbita / ground track 2D / decisiones de filtrado documentadas.
+- **Detector de maniobras** robusto basado en MAD del Δ(SMA) entre TLEs consecutivos (5σ-equivalente). Resultado: 10 eventos candidatos con magnitud ~100m, consistentes con station-keeping habitual.
+- **Implementación de SGP4→ECEF→lat/lon** inline (sin Astropy): usó fórmula GMST de Vallado eq. 3-45 para conversión TEME→ECEF y proyección a coordenadas geográficas para el ground track.
+- **3D Earth + órbita en Plotly**: esfera con gradiente azul (océano simulado), anillos ecuador/meridiano para orientación, traza orbital de 2 órbitas, marcador de posición epoch. Exportado a HTML autocontenido para incluir en GitHub Pages / anexos.
+- **Ground track 2D** con `plotly.scattergeo`, proyección Natural Earth, 12h propagadas (~7-8 órbitas) para mostrar el desplazamiento progresivo por rotación terrestre. Marcó Buenos Aires (CONAE HQ) como referencia.
+- **Builder programático** del notebook usando `nbformat.v4` (en `/tmp`, borrado tras la generación) — evita errores de escape JSON al editar ipynb a mano.
+- **Sugirió inicializar git con `git init -b main`** (convención moderna) y stagear archivos explícitos en lugar de `git add -A` (regla de seguridad CLAUDE.md global).
+
+**Aporte del autor (Franco):**
+- Decisión de stack: optó por Plotly + matplotlib/seaborn (opción recomendada).
+- Autorización para inicializar git y crear el notebook.
+- Revisión de las 3 figuras enviadas para validación visual.
+
+**Hallazgos cuantitativos del notebook:**
+- 10 maniobras candidatas detectadas con umbral robusto de 100m en Δ(SMA).
+- MAD de Δa = 1m → indica precisión interna SGP4+TLE del orden de metros.
+- Cobertura solar real en ventana: 91 / 180 / 266 días bajo/medio/alto (≈ §16.3).
+- 400/400 puntos propagados sin error en SGP4 → último TLE en régimen sano.
+
+**Pendiente para sesiones siguientes:**
+- Investigar las 10 maniobras candidatas contra fuentes externas (CONAE, NORAD CDM) para confirmar verdaderos positivos.
+- Investigar anomalía F10.7=400,7 sfu (ítem 1 de §16.4) — ¿Gannon Storm de mayo 2024?
+- Configurar `nbstripout` para limpiar outputs de notebooks antes de commit (regla CLAUDE.md §12).
+- Arrancar `notebooks/02-baseline-sgp4.ipynb`.
+
+---
