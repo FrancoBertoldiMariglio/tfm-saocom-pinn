@@ -1,0 +1,8 @@
+# Dependencias mínimas para la fase de descarga de datos (notebook 01-eda).
+# El stack completo (PyTorch, DeepXDE, SpiceyPy, etc.) se instalará después
+# en pyproject.toml cuando arranquemos los modelos.
+
+sgp4>=2.23
+requests>=2.31
+python-dotenv>=1.0
+pandas>=2.1

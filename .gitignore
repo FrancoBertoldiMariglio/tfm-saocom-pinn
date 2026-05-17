@@ -1,0 +1,45 @@
+# Datos crudos y procesados (gestionar con DVC más adelante)
+data/raw/
+data/processed/
+data/external/
+
+# Modelos entrenados
+models/
+*.pt
+*.pth
+*.ckpt
+
+# Notebooks - outputs
+notebooks/figures/
+.ipynb_checkpoints/
+
+# Credenciales (NUNCA commitear)
+.env
+credentials.json
+*.key
+
+# Caches Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Lock files de Office / Word
+~$*
+
+# IDEs
+.vscode/
+.idea/
+
+# Weights & Biases
+wandb/
