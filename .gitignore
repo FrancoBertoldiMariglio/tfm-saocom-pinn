@@ -43,3 +43,7 @@ Thumbs.db
 
 # Weights & Biases
 wandb/
+
+# Documentos institucionales de UNIR (copyright UNIR, no redistribuir)
+docs/guia.pdf
+docs/reglamento_trabajos_fin_grado_master.pdf
