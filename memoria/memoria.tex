@@ -250,24 +250,45 @@ que cualquier resultado --- confirmación, refutación o resultado parcial --- s
 informativo. Se enuncian acá de forma resumida y se desarrollan en el
 Capítulo~\ref{cap:objetivos}.
 
-\begin{itemize}
-	\item \textbf{H1 (modesta).} En condiciones de actividad solar nominal, la
-	PINN no supera a SGP4 en error \emph{along-track} medio en horizontes de uno
-	a siete días. Se admite explícitamente que SGP4, optimizado durante décadas
-	contra el catálogo real, es difícil de superar en su zona de comodidad
-	\cite{vallado_2006_sgp4}.
+Conviene explicitar por qué H2 está formulada como una \emph{dependencia} y no
+como un margen de mejora. Que una PINN supere a SGP4 no es una pregunta abierta:
+la Sección~\ref{sec:levit} documenta que un método clásico de 2011 ya lo supera
+por un factor cercano a diez, muy por encima de cualquier margen que este
+trabajo pudiera perseguir. Fijar un umbral de mejora frente a SGP4 produciría
+una hipótesis que puede confirmarse y aun así no aportar nada. Lo que no está
+respondido en la literatura revisada es si esa ventaja \emph{se sostiene por
+igual en todo régimen atmosférico}, y es eso lo que H2 contrasta: no una
+diferencia, sino una diferencia entre diferencias.
 
-	\item \textbf{H2 (la apuesta).} En ventanas de alta actividad solar la PINN
-	reduce el error \emph{along-track} medio respecto de SGP4, con significancia
-	estadística. Su sostén físico es la asimetría medida por
+\begin{itemize}
+	\item \textbf{H1 (línea de base).} En condiciones de actividad solar baja
+	(F10.7 por debajo de 120\,sfu), la PINN no presenta ventaja sobre SGP4 en
+	error \emph{along-track} medio para horizontes de uno a siete días. Se admite
+	explícitamente que SGP4, ajustado durante décadas contra el catálogo real, es
+	difícil de superar en su zona de comodidad \cite{vallado_2006_sgp4}.
+
+	\item \textbf{H2 (la apuesta).} La ventaja de la PINN sobre SGP4 en error
+	\emph{along-track} \textbf{depende del régimen de actividad solar}: la
+	diferencia media de error entre ambos métodos es mayor en ventanas de
+	actividad alta (por encima de 150\,sfu) que en ventanas de actividad baja,
+	con significancia estadística. Su sostén físico es la asimetría medida por
 	\citeA{oltrogge_2014_tle} entre el error por clima espacial y el error del
 	propagador, y la evidencia de que los índices geomagnéticos se predicen mal
 	incluso con un día de anticipación \cite{parker_2024_gannon}.
 
-	\item \textbf{H3 (control).} El MLP sin término físico rinde peor que SGP4 y
-	que la PINN en todas las condiciones, lo que permitiría atribuir cualquier
-	ventaja de la PINN al componente físico.
+	\item \textbf{H3 (control).} El MLP sin término físico no reproduce esa
+	dependencia: su desempeño relativo a SGP4 no mejora al aumentar la actividad
+	solar. Si la reprodujera, la ventaja de la PINN no podría atribuirse al
+	residuo físico sino a la capacidad expresiva de la red.
+
 \end{itemize}
+
+El tamaño de efecto mínimo que se considerará relevante para H2 se fijará
+mediante un análisis de potencia sobre resultados preliminares, y no por
+estipulación previa. Una versión anterior de este planteo exigía una reducción
+del quince por ciento frente a SGP4; ese valor se descartó por carecer de
+justificación estadística y por medir una magnitud que, como se argumentó, no es
+la que interesa.
 
 \section{Alcance, aporte y limitaciones}
 

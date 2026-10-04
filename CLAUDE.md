@@ -36,16 +36,21 @@ La predicción se evalúa en horizontes de 1, 3 y 7 días, con segmentación exp
 
 ### Las tres hipótesis falsables (textuales, no modificar sin razón fuerte)
 
-- **H1 (modesta):** En condiciones de actividad solar nominal (F10.7 < 120 sfu), la PINN no supera a SGP4 en error along-track medio para horizontes de 1 a 7 días. *Se admite explícitamente que SGP4, optimizado durante décadas, es difícil de superar en su zona de comodidad.*
+> **Reformuladas el 2026-10-04.** Pasan de medir un margen de mejora a medir una
+> **interacción**. Motivo: superar a SGP4 ya está publicado y con márgenes mucho mayores
+> (Levit y Marshall, 2011, ~10×), así que un umbral de mejora frente a SGP4 produce una
+> hipótesis que puede confirmarse sin aportar nada. Lo no respondido es si la ventaja
+> **depende del régimen solar**. Ver §18.10 para el detalle de la decisión.
 
-- **H2 (apuesta del trabajo):** En ventanas de alta actividad solar (F10.7 > 150 sfu), la PINN reduce el error along-track medio en al menos un 15% respecto a SGP4 con significancia p < 0,05 (Wilcoxon pareado).
+- **H1 (línea de base):** En actividad solar baja (F10.7 < 120 sfu), la PINN **no presenta ventaja** sobre SGP4 en error along-track medio para horizontes de 1 a 7 días. *Se admite que SGP4, ajustado durante décadas contra el catálogo real, es difícil de superar en su zona de comodidad.*
 
-- **H3 (control):** El MLP sin término físico tiene desempeño inferior tanto a SGP4 como a la PINN en todas las condiciones, validando que cualquier ventaja de la PINN proviene del componente físico, no de la capacidad expresiva de la red.
+- **H2 (apuesta del trabajo):** **La ventaja de la PINN sobre SGP4 en error along-track depende del régimen de actividad solar:** la diferencia media de error entre ambos métodos es mayor en ventanas de actividad alta (> 150 sfu) que en ventanas de actividad baja (< 120 sfu), con significancia estadística. **Lo que se contrasta es una diferencia entre diferencias, no un margen.**
 
-> **⚠️ Actualización 2026-09-15 — leer §18 antes de usar esta sección.** El estado del arte
-> encontró trabajos publicados que solapan con el planteo original y que obligan a reformular
-> el aporte. Las tres hipótesis siguen siendo el marco, pero **el umbral del 15% de H2 está en
-> revisión**. Ver §18.
+- **H3 (control):** El MLP sin término físico **no reproduce esa dependencia**: su desempeño relativo a SGP4 no mejora al aumentar la actividad solar. Si la reprodujera, la ventaja de la PINN no podría atribuirse al residuo físico sino a la capacidad expresiva de la red.
+
+> **Actualización 2026-10-04.** El umbral del 15% de H2 **se eliminó**: carecía de
+> justificación estadística y medía una magnitud que no es la que interesa. El tamaño de
+> efecto mínimo se fijará por análisis de potencia sobre resultados preliminares. Ver §18.10.
 
 ### Por qué estas hipótesis están bien planteadas
 
@@ -115,6 +120,18 @@ Estas son las direcciones estándar del marco RIC/RSW en la industria de space s
 - **Bootstrap** para intervalos de confianza al 95%.
 - **Wilcoxon pareado** con corrección de Bonferroni para múltiples comparaciones.
 - **Segmentación por actividad solar**: F10.7 < 120 sfu (baja), 120-150 (media), > 150 (alta).
+
+> **Consecuencia de reformular H2 como interacción (2026-10-04).** El estadístico primario ya
+> no es la diferencia pareada PINN−SGP4 dentro de un bin, sino **el contraste de esa diferencia
+> entre el bin alto y el bin bajo**. En la práctica: calcular `d_i = error_SGP4(i) −
+> error_PINN(i)` por ventana, y contrastar si la distribución de `d` en actividad alta está
+> desplazada respecto de la de actividad baja. Al ser dos grupos independientes de ventanas, no
+> corresponde Wilcoxon pareado para ese contraste sino su versión de muestras independientes, o
+> un bootstrap por bloques que respete la autocorrelación medida (ver §18.9 y
+> `docs/hallazgo-maniobras.md` §5). **Definir esto antes de correr experimentos.**
+>
+> Las 30 ventanas por escenario siguen siendo una regla de pulgar sin cálculo detrás. Sustituir
+> por análisis de potencia cuando haya estimaciones preliminares de varianza.
 
 ### Ablations obligatorios
 
@@ -702,7 +719,7 @@ Sus cuatro componentes, cada uno trazable a un hueco documentado:
 4. **Caso de estudio SAOCOM-1A.** Satélite SAR argentino no estudiado en esta literatura. Aporte
    modesto pero real, y con sentido para el contexto local.
 
-### 18.4 El problema abierto de H2 — **requiere decisión**
+### 18.4 ~~El problema abierto de H2~~ — **RESUELTO el 2026-10-04, ver §18.10**
 
 H2 pide **15% de reducción** de error along-track frente a SGP4. Levit y Marshall (2011) ya
 consiguen **~10×** sobre SGP4 en órbitas SSO con un método clásico. **El umbral queda chico
@@ -851,6 +868,48 @@ cambios de régimen de por medio.
 Consistente con §16.3, con diferencias menores por acotar al rango de épocas de los TLEs.
 
 ---
+
+
+### 18.10 Decisión sobre H2: reformulada como interacción (2026-10-04)
+
+**Decisión de Franco:** se adopta una variante de la opción B de §18.4, más fuerte que la que
+estaba planteada. No se trata solo de «declarar que la pregunta es dónde se sostiene la
+ventaja»: **las hipótesis se reescriben para medir eso**.
+
+#### El problema que se resuelve
+
+H2 pedía ≥ 15 % de reducción frente a SGP4. Tres defectos:
+
+1. **El umbral no salía de ningún cálculo.** Era un número redondo.
+2. **Estaba mal calibrado contra la literatura.** Levit y Marshall (2011) reducen el error de
+   ~1,5 km/día a ~0,1 km/día, cerca de un 93 %. Un resultado de «18 %, p = 0,02» confirmaría H2
+   y seguiría siendo peor que un método clásico de 2011.
+3. **Contradecía al propio capítulo 1**, que declara que «¿se puede superar a SGP4?» ya tiene
+   respuesta publicada. El documento planteaba como apuesta algo que en la página anterior daba
+   por resuelto.
+
+#### El cambio
+
+De medir **un margen** a medir **una interacción**: si la ventaja de la PINN sobre SGP4
+*depende* del régimen solar. Lo que se contrasta es una diferencia entre diferencias.
+
+Tres virtudes: no compite con Levit en precisión absoluta, no necesita umbral inventado, y
+mide exactamente el aporte que §18.3 ya declaraba.
+
+H3 gana además como control: si el MLP sin física reprodujera la misma dependencia, la ventaja
+de la PINN no sería atribuible al residuo físico. Es un control más fino que «el MLP rinde
+peor».
+
+#### Qué queda abierto
+
+El **tamaño de efecto mínimo relevante**, que se fijará por análisis de potencia sobre
+resultados preliminares. Declarado como tal en el texto de la memoria, no solo acá.
+
+#### Cierra los ítems 4, 5 y 6 de la auditoría de coherencia
+
+Eran tres síntomas de lo mismo: las hipótesis medían un diseño anterior al reposicionamiento
+de §18. Con H1/H2/H3 reformuladas, las hipótesis y el aporte declarado vuelven a medir lo
+mismo.
 
 
 ---
