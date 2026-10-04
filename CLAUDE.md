@@ -1,6 +1,11 @@
 # CLAUDE.md — Contexto del proyecto TFM
 
 > **Lectura obligatoria al inicio de cada sesión.** Este archivo captura todas las decisiones de diseño, restricciones y el estado actual del proyecto. Si una instrucción de usuario contradice algo establecido acá, pedir aclaración antes de proceder.
+>
+> **Antes de escribir una sola cifra en la memoria, leer §19 (reglas anti-error) y §16.6
+> (valores vigentes).** Son las dos secciones que evitan repetir errores que este proyecto ya
+> cometió: números de una ventana de datos vieja presentados como actuales, inferencias
+> causales sacadas de comparar dos cifras, y citas de segunda mano sin declarar.
 
 ---
 
@@ -392,6 +397,16 @@ dev = [
 
 ## 16. Hallazgos empíricos — primera descarga de datos (2026-05-17)
 
+> ## ⛔ NÚMEROS SUPERADOS — leer §16.6 antes de usar cualquier cifra de esta sección
+>
+> Todo §16.1–§16.5 se midió sobre una ventana de **539 días (2.244 elsets)** que **ya no es
+> la del proyecto**. La ventana vigente es la **vida completa del satélite: 2.899 días y
+> 10.313 elsets**. Las cifras de abajo se conservan como registro histórico de lo que se
+> creyó en mayo de 2026, **no como dato citable**.
+>
+> **Los valores vigentes están en §16.6. Cualquier cosa que se escriba en la memoria sale
+> de ahí.**
+
 > Sección de **bitácora**: contrasta lo planeado en §1–§15 (cierre de Fase 1, propuesta presentada a UNIR) con lo medido empíricamente al ejecutar la primera descarga de datos públicos. Sirve como auditoría: cualquier tutor o lector reproduce los scripts en `scripts/` y obtiene los mismos números. Futuras descargas o validaciones se agregan como §16.6, §16.7, etc., sin tocar §1–§15.
 
 ### 16.1 Parámetros orbitales: diseño/lanzamiento vs catálogo actual
@@ -407,7 +422,20 @@ Calculados como promedio sobre los **2.244 elsets** descargados (ventana 2024-11
 | Mean motion | (≈ 14,79 rev/día implícito) | 14,8216 rev/día | +0,03 | consistente con altitud menor |
 | B* (primer elset) | — | 1,71 × 10⁻⁴ | — | drag medible, magnitud típica LEO ~620 km |
 
-**Implicancia:** la regla "no hardcodear estos valores" de §3 queda **empíricamente justificada**. La altitud diseñada se degradó ~12 km en 6,5 años, ≈ 1,8 km/año promedio. Cualquier modelo del TFM debe leer parámetros de los TLEs descargados, nunca de la propuesta.
+**Implicancia:** la regla "no hardcodear estos valores" de §3 queda **empíricamente
+justificada**. Cualquier modelo del TFM debe leer parámetros de los TLEs descargados, nunca
+de la propuesta.
+
+> **⚠️ CORRECCIÓN (2026-10-04).** Esta sección concluía que «la altitud diseñada se degradó
+> ~12 km en 6,5 años, ≈ 1,8 km/año». **Eso era una inferencia, no una medición, y es falsa.**
+> Al descargar la vida completa se ve que el **primer** elset de octubre de 2018 ya sitúa al
+> satélite en 620,54 km, y el último de septiembre de 2026 en 622,56 km: la altitud **no
+> bajó, subió 2 km**. La diferencia con los 634,56 km de diseño existe desde el primer
+> elemento y responde a otra definición de «altitud media», no a decaimiento acumulado.
+>
+> La inferencia se escribió acá, se dio por buena y **llegó hasta un párrafo de la memoria**,
+> donde afirmaba una relación causal que los datos no sostienen. Es el caso que motiva la
+> regla R3 de §19.
 
 ### 16.2 Volumetría: estimada vs real
 
@@ -458,6 +486,44 @@ Calculados como promedio sobre los **2.244 elsets** descargados (ventana 2024-11
 | 5. Decisiones de filtrado documentadas | pendiente | ligado al ítem 4 de §16.4 (detección de maniobras) |
 
 **Próximo paso real para la siguiente sesión:** construir `notebooks/01-eda-tles-saocom.ipynb` con las 4 visualizaciones de §9.4 y resolver el ítem 4 de §16.4 (detección visual de maniobras vía saltos en semi-eje mayor).
+
+### 16.6 ✅ VALORES VIGENTES — ventana completa (2026-10-04)
+
+> **Esta es la única tabla de la que se copian cifras a la memoria.** Reproducible con
+> `scripts/download_tles_spacetrack.py` (sin `--meses`, baja desde el lanzamiento) y
+> `scripts/detectar_maniobras.py`. Si se vuelve a cambiar la ventana, se agrega §16.7 y
+> **esta sección pasa a estar superada**, igual que §16.1–§16.5.
+
+**Ventana:** 2018-10-08 → 2026-09-15 · **2.899 días** · **10.313 elsets únicos** (15,3 MB).
+
+| Parámetro | Valor medido | Nota |
+|---|---|---|
+| Inclinación | 97,888° | SSO confirmado |
+| Excentricidad | 0,000153 | cuasi-circular |
+| Semieje mayor (promedio) | 7.000,68 km | |
+| Altitud (promedio) | 622,54 km | respecto del radio ecuatorial |
+| **Altitud al inicio / al final** | **620,54 → 622,56 km** | **sube 2 km: no hay decaimiento neto** |
+| Rango del semieje mayor | 4.607 m | banda de control |
+| Movimiento medio | 14,8215 rev/día | |
+| B\* (mediana) | 3,98 × 10⁻⁵ | la media (6,11 × 10⁻⁵) está sesgada por outliers |
+| Densidad de muestreo | 3,56 elsets/día · Δt mediana 6,48 h | la cadencia se densifica con los años |
+| Huecos > 24 h | 94 · máximo 91 h | |
+
+**Maniobras:** 193 en la ventana, una cada 15,0 días. Balance de control: +21.278 m por
+maniobras, −19.255 m por deriva, neto **+2.023 m = cambio observado**. Cadencia correlacionada
+con el ciclo solar: **r = +0,974** (una cada 73 días en mínimo, una cada 11 en máximo).
+
+**Actividad solar** (días con F10.7 observado, de `SW-All.csv`):
+
+| Régimen | Umbral | Días | % |
+|---|---|---|---|
+| Bajo | < 120 sfu | 1.493 | 51,6 % |
+| Medio | 120–150 sfu | 550 | 19,0 % |
+| Alto | > 150 sfu | 848 | 29,3 % |
+
+**Ventanas de evaluación independientes y sin maniobra** (bajo/medio/alto):
+1 día → 1.426/492/780 · 3 días → 431/129/214 · 7 días → 155/41/46. Los tres bins superan las
+30 que exige §5 en los tres horizontes.
 
 ---
 
@@ -787,4 +853,84 @@ Consistente con §16.3, con diferencias menores por acotar al rango de épocas d
 ---
 
 
-*Última actualización: 2026-09-15 (estado del arte rondas 1-2; reposicionamiento del aporte y decisiones de alcance — ver §17 y §18). Mantener este archivo sincronizado con las decisiones tomadas durante el desarrollo.*
+---
+
+## 19. Reglas para no repetir los errores ya cometidos
+
+> Cada regla nació de un error real de este proyecto, y se nombra el caso. No son buenas
+> prácticas genéricas: son cicatrices.
+
+### R1 — Una sola fuente de verdad para cada número medido
+
+Las cifras medidas viven en **§16.6 y solo ahí**. La memoria, las fichas y los documentos de
+`docs/` las copian; no las recalculan por su cuenta ni las conservan de una versión anterior.
+
+**Caso:** los números de la ventana de 539 días quedaron en §16, en las tablas 2.1 y 2.2 de la
+memoria y en las fichas. Al ampliar la ventana hubo que perseguirlos en tres lugares, y en la
+memoria sobrevivieron presentados como actuales.
+
+**Al cambiar la ventana de datos, revisar en este orden:** §16.6 → tablas 2.1 y 2.2 de la
+memoria → prosa que cite conteos → `docs/hallazgo-maniobras.md` → fichas del estado del arte.
+
+### R2 — Toda cifra lleva pegada la ventana de la que salió
+
+Nunca escribir «2.244 elsets» o «91 días de actividad baja» sin el período. Un número sin su
+ventana es indistinguible de un número obsoleto.
+
+### R3 — No inferir una historia causal de una diferencia entre dos cifras
+
+Comparar un valor de diseño con uno medido da una **diferencia**, no una **causa**. Antes de
+escribir «decayó», «mejoró» o «aumentó», mirar la **serie temporal**.
+
+**Caso:** de «diseño 634,56 km vs medido 622,53 km» se concluyó «−12 km de drag acumulado,
+1,8 km/año». Al mirar la serie completa, la altitud **sube** 2 km en ocho años. La diferencia
+estaba desde el primer elset y era de definición, no de decaimiento. Ver el aviso en §16.1.
+
+### R4 — Las citas de segunda mano se declaran
+
+Si la fuente que se cita atribuye a su vez la afirmación a otro trabajo, **eso se dice en el
+texto**, con el formato APA de cita secundaria («Autor original, año, como se citó en Fuente,
+año»). Nunca presentar como hallazgo de A algo que A atribuye a B.
+
+**Casos:** se afirmó como resultado de Acciarini y cols. (2024) lo que ellos atribuyen a Berger
+y cols. (2020); y se tomó de Caldas y Soares un recuento de objetos que ellos a su vez citan.
+
+### R5 — Un hueco marcado solo en un comentario LaTeX no está marcado
+
+`% TODO` es invisible en el PDF. Si una afirmación tiene un problema de verificación y el
+documento se va a entregar o a mostrar, el problema **tiene que verse en el texto compilado**:
+declarándolo en prosa, o directamente no escribiendo la afirmación. El `% TODO` sirve para el
+trabajo en curso, no para tapar un hueco en algo que alguien va a leer.
+
+**Caso:** la cita a Berger tenía su `% TODO` desde el primer borrador y aun así el PDF afirmaba
+la atribución incorrecta sin ninguna advertencia.
+
+### R6 — La verificación de una cifra incluye el valor, la fuente y la clave
+
+Tres cosas distintas que fallaron juntas en una sola oración: el valor (se escribió «treinta
+mil» donde la fuente dice 35.000), la clave BibTeX (se citó `caldas_2024_survey` cuando el
+texto está en `caldas_2024_exogenas`) y el hecho de que fuera cita secundaria. Verificar una
+cifra es abrir **ese** PDF y confirmar las tres.
+
+### R7 — Las decisiones de §18 se propagan a §2 el mismo día
+
+§18 reposicionó el aporte, incorporó un cuarto método y puso el umbral de H2 en revisión. §2
+siguió diciendo otra cosa, y la memoria heredó la contradicción: las hipótesis hablan solo de
+SGP4 mientras el aporte declarado habla de caracterizar condiciones.
+
+**Al cerrar una decisión en §18, actualizar §2 y §5 en el mismo commit**, o dejar escrito en §2
+qué quedó pendiente y por qué.
+
+### R8 — Lo que aporta una sesión paralela se verifica antes de usarlo
+
+Un peer puede traer una cifra, una cita o un hallazgo. Se verifica igual que si viniera de una
+búsqueda propia: abrir la fuente, confirmar el dato.
+
+**Caso:** una sesión paralela aportó las cifras de Levit y Marshall. Se confirmaron contra el
+PDF local antes de escribirlas, y estaban bien. En el mismo intercambio propuso Kahr et al.
+(2013) como «casi el mismo régimen» que SAOCOM-1A: al verificar, el satélite medido es un
+cubesat de 3,5 kg contra los ~3.000 kg de SAOCOM. Misma altitud, otro problema.
+
+---
+
+*Última actualización: 2026-10-04 (ventana de datos ampliada a la vida completa: valores vigentes en §16.6; auditoría de coherencia aplicada a la memoria; reglas anti-error en §19). Mantener este archivo sincronizado con las decisiones tomadas durante el desarrollo.*

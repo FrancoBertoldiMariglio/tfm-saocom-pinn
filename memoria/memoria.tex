@@ -135,10 +135,11 @@ mueve. La densidad de la termosfera varía en órdenes de magnitud en función d
 actividad solar y geomagnética, y esa variación es difícil de anticipar incluso
 con pocas horas de aviso.
 
-El contexto operativo agrava el asunto. Se estima que alrededor de un millón de
-objetos de más de un centímetro orbitan actualmente la Tierra, de los cuales solo
-unos treinta mil de más de diez centímetros están efectivamente catalogados y
-seguidos \cite{caldas_2024_survey}. Evitar una reacción en cadena de colisiones
+El contexto operativo agrava el asunto. Según el recuento que recogen
+\citeA{caldas_2024_exogenas} de la literatura de vigilancia espacial, alrededor
+de un millón de objetos de más de un centímetro orbitan actualmente la Tierra,
+de los cuales solo unos 35.000 de más de diez centímetros se rastrean con
+regularidad. Evitar una reacción en cadena de colisiones
 --- el llamado síndrome de Kessler --- exige predecir con exactitud dónde va a
 estar cada uno de esos objetos. Y ahí aparece la brecha: los métodos físicos
 aproximados de uso corriente acumulan errores del orden de los kilómetros en
@@ -166,10 +167,11 @@ en lugar de una órbita de perturbaciones especiales. Dicho de otro modo: a esa
 altitud, el error que aporta el desconocimiento del medio supera al que aporta la
 simplificación del modelo. Esa asimetría es la que abre la puerta a los métodos
 basados en datos, porque sugiere que lo que hay que aprender no es la física
-orbital --- que ya está bien descripta --- sino el residuo que la física
-simplificada deja sin explicar.
+orbital --- que ya está bien descripta --- sino la parte del movimiento que la
+física simplificada deja sin explicar.
 
-Sobre ese residuo trabaja la familia de métodos que este trabajo evalúa: las
+Sobre esa discrepancia trabaja la familia de métodos que este trabajo evalúa:
+las
 redes neuronales informadas por la física (\emph{physics-informed neural
 networks}, PINNs), formalizadas por \citeA{raissi_2019_pinn}. Una PINN incorpora
 las ecuaciones diferenciales que gobiernan el problema como término de la función
@@ -298,6 +300,13 @@ trazable a un hueco documentado en el Capítulo~\ref{cap:sota}:
 	\item \textbf{El caso SAOCOM-1A}, ausente de esta literatura.
 \end{enumerate}
 
+A esos cuatro elementos se suma una contribución de otro orden, que conviene
+declarar sin rodeos para no presentarla como novedad: la \textbf{replicación
+reforzada} del resultado de \citeA{mahmud_2026_pinn}. Que una red informada por
+la física mejore a su equivalente sin término físico sobre elementos de dos
+líneas ya está publicado; lo que este trabajo agrega es someter esa comparación
+a validación estadística y a un caso concreto, no establecerla por primera vez.
+
 Las limitaciones son igual de explícitas. El estudio se acota a un único
 satélite, de modo que ninguna conclusión se extrapola a escala de catálogo. La
 ausencia de efemérides de precisión públicas para SAOCOM-1A obliga a construir
@@ -420,42 +429,64 @@ de mayo de 2026.
 \small
 \begin{tabularx}{\textwidth}{|R{1.375}|R{0.906}|R{0.906}|R{0.813}|}
 \hline
-\textbf{Parámetro} & \textbf{Diseño (2018)} & \textbf{Medido (2024--2026)} & \textbf{Diferencia} \\
+\textbf{Parámetro} & \textbf{Diseño (2018)} & \textbf{Medido (2018--2026)} & \textbf{Diferencia} \\
 \hline
 Inclinación & 97,89$^\circ$ & 97,888$^\circ$ & $\approx 0$ \\
 \hline
-Excentricidad & --- & 0,000141 & --- \\
+Excentricidad & --- & 0,000153 & --- \\
 \hline
-Semieje mayor & --- & 7.000,67 km & --- \\
+Semieje mayor & --- & 7.000,68 km & --- \\
 \hline
-Altitud media & 634,56 km & 622,53 km & $-12{,}03$ km \\
+Altitud media & 634,56 km & 622,54 km & $-12{,}02$ km \\
 \hline
-Movimiento medio & --- & 14,8216 rev/día & --- \\
+Movimiento medio & --- & 14,8215 rev/día & --- \\
 \hline
-$B^*$ (primer elemento) & --- & $1{,}71\times10^{-4}$ & --- \\
+$B^*$ (mediana) & --- & $3{,}98\times10^{-5}$ & --- \\
 \hline
 \end{tabularx}
 \caption{Parámetros orbitales de SAOCOM-1A: diseño frente a catálogo. Valores
-medidos como promedio sobre 2.244 conjuntos de elementos del período
-2024-11-23 a 2026-05-16. Elaboración propia.}
+medidos sobre los 10.313 conjuntos de elementos únicos del período 2018-10-08 a
+2026-09-15, es decir la vida útil completa del satélite hasta la fecha de
+descarga. Elaboración propia.}
 \label{tab:saocom}
 \end{table}
 
-La pérdida de algo más de doce kilómetros de altitud en unos seis años y medio,
-del orden de 1,8\,km por año, es la firma acumulada del arrastre. Tiene dos
-consecuencias prácticas. La primera, metodológica: ningún parámetro se codifica
-en el software a partir de la documentación de misión; todos se leen de los
-elementos descargados. La segunda, sustantiva: el satélite está efectivamente
-sometido al fenómeno que este trabajo quiere modelar, y con una magnitud
-medible.
+La diferencia de doce kilómetros en altitud invita a leerse como decaimiento
+acumulado por arrastre, pero el registro medido no sostiene esa lectura. El
+primer conjunto de elementos del catálogo, de octubre de 2018, ya sitúa al
+satélite en 620,54\,km, y el último de la serie, de septiembre de 2026, en
+622,56\,km: a lo largo de ocho años la altitud no descendió, sino que subió unos
+dos kilómetros. La discrepancia con la cifra de diseño está presente desde el
+primer elemento y es atribuible a una definición distinta de «altitud media»
+---~la referida al elipsoide no coincide con la que resulta de restar el radio
+ecuatorial al semieje mayor~--- antes que a una pérdida progresiva.
+
+Que la altitud no caiga no significa que el arrastre no actúe: significa que
+está compensado. El semieje mayor se mantiene dentro de una banda de 4,6\,km a
+lo largo de toda la serie, y para lograrlo hicieron falta 193 maniobras de
+mantenimiento que suman $+21{,}3$\,km frente a una deriva negativa acumulada de
+$-19{,}3$\,km, detectadas sobre la misma serie de elementos con el
+procedimiento que se describe en el Capítulo~\ref{cap:desarrollo}. El arrastre,
+entonces, no se
+observa en la altitud sino en el esfuerzo de control necesario para sostenerla.
+
+De esto se siguen dos consecuencias prácticas. La primera, metodológica: ningún
+parámetro se codifica en el software a partir de la documentación de misión;
+todos se leen de los elementos descargados, precisamente porque la comparación
+anterior muestra que ambas fuentes no son intercambiables. La segunda,
+sustantiva: el satélite está sometido al fenómeno que este trabajo quiere
+modelar, y con una magnitud medible, aunque esa magnitud haya que buscarla en la
+cadencia de maniobras y no en el perfil de altitud.
 
 \subsection{Densidad de muestreo}
 
 El catálogo publica elementos de SAOCOM-1A con una frecuencia considerablemente
 mayor que la típica de un objeto LEO. Sobre la ventana analizada se contabilizan
-4,16 conjuntos por día en promedio, con una mediana de 4,86 horas entre
-publicaciones consecutivas y dieciocho huecos superiores a las veinticuatro
-horas, el mayor de sesenta horas.
+3,56 conjuntos por día en promedio, con una mediana de 6,48 horas entre
+publicaciones consecutivas y noventa y cuatro huecos superiores a las
+veinticuatro horas, el mayor de noventa y una horas. El promedio esconde una
+tendencia: la cadencia se densifica con los años, y sobre los últimos dieciocho
+meses de la serie la mediana baja a 4,86 horas.
 
 Esa densidad es una ventaja para el diseño experimental: permite construir más
 ventanas de evaluación independientes de las previstas y da resolución temporal
@@ -479,11 +510,11 @@ archivo distribuye junto con los observados.
 \hline
 \textbf{Régimen} & \textbf{Umbral F10.7} & \textbf{Días} & \textbf{Proporción} \\
 \hline
-Bajo & $<$ 120 sfu & 91 & 16,7\,\% \\
+Bajo & $<$ 120 sfu & 1.493 & 51,6\,\% \\
 \hline
-Medio & 120--150 sfu & 182 & 33,5\,\% \\
+Medio & 120--150 sfu & 550 & 19,0\,\% \\
 \hline
-Alto & $>$ 150 sfu & 271 & 49,8\,\% \\
+Alto & $>$ 150 sfu & 848 & 29,3\,\% \\
 \hline
 \end{tabularx}
 \caption{Distribución de la actividad solar en la ventana de datos, según valores
@@ -491,10 +522,14 @@ observados de F10.7. Elaboración propia.}
 \label{tab:f107}
 \end{table}
 
-La ventana coincide con el máximo del ciclo solar 25, de modo que el régimen de
-alta actividad está ampliamente representado, mientras que el de baja actividad
-queda comparativamente menos poblado. Es una asimetría afortunada para H2 y una
-limitación declarada para H1.
+La ventana abarca desde el mínimo entre los ciclos solares 24 y 25, en 2019 y
+2020, hasta el máximo del ciclo 25 en torno a 2024 y 2025. Esa cobertura
+completa de un ciclo es la razón de que los tres regímenes estén poblados y de
+que el de baja actividad, que es el que sostiene H1, sea de hecho el más
+numeroso. No fue así desde el principio: una primera descarga acotada a los
+dieciocho meses previos dejaba el régimen bajo con menos de la quinta parte de
+los días y sin margen para el protocolo estadístico, y por eso la ventana se
+extendió a la vida útil completa del satélite.
 
 % TODO: falta dato — el máximo de F10.7 observado dentro de la ventana es de
 % 316,5 sfu (2025-08-30), por encima del récord histórico habitualmente citado.
@@ -556,9 +591,11 @@ physics-informed: lo que queda por aprender no es la dinámica completa sino la
 porción que la Ecuación~\ref{eq:dinamica}, con un modelo de densidad
 simplificado, no alcanza a explicar.
 
-De acuerdo con lo que reportan \citeA{acciarini_2024_densidad}, el arrastre
-atmosférico es la principal fuerza perturbadora y la mayor fuente de
-incertidumbre para objetos espaciales por debajo de los 1.000\,km de altitud.
+El arrastre atmosférico es la principal fuerza perturbadora y la mayor fuente de
+incertidumbre para objetos espaciales por debajo de los 1.000\,km de altitud
+(Berger y cols., 2020, como se citó en \citeNP{acciarini_2024_densidad}). La
+cita es secundaria: el trabajo original no pudo consultarse y la afirmación se
+toma de quien la recoge.
 % TODO: falta dato — esa afirmación la atribuyen a Berger et al. (2020); no se
 % consiguió el texto original. Citar a Berger directamente o mantener la cita
 % indirecta declarándola como tal.
@@ -678,8 +715,10 @@ La primera es positiva: cierra, por fin con fuente primaria, la cuestión de la
 magnitud del error de SGP4. No hace falta deducirla del factor de mejora, porque
 el propio trabajo la reporta de forma directa: los TLEs de los objetos analizados
 presentan un sesgo instantáneo de rango respecto de la verdad de
-$0{,}8 \pm 0{,}3$\,km, y el error crece a razón de aproximadamente
-$1{,}5$\,km/día \cite{levit_2011_tle}.
+$0{,}8 \pm 0{,}3$\,km, y ese error, al propagarlos con SGP4, crece a razón de
+aproximadamente $1{,}5$\,km/día \cite{levit_2011_tle}. Conviene no confundirlo
+con los 100\,m/día del método propuesto por esos mismos autores: la primera
+cifra describe al propagador analítico y la segunda a su alternativa numérica.
 
 Ese par de cifras es el que la literatura divulgativa repite como regla de
 pulgar --- del orden de un kilómetro en la época, con un crecimiento de entre uno
@@ -1172,7 +1211,11 @@ partir de las fuentes citadas.}
 De la tabla se desprenden cuatro observaciones, que son las que definen el
 aporte.
 
-\textbf{Ningún trabajo revisado estratifica por actividad solar.} Es llamativo,
+\textbf{Ningún trabajo revisado reporta resultados segmentados por régimen de
+actividad solar.} La distinción importa: \citeA{caldas_2024_exogenas} sí
+incorporan descriptores de clima espacial como variables de entrada, pero
+informan un desempeño agregado y no desagregan por nivel de actividad. Es
+llamativo,
 porque la actividad solar gobierna la incertidumbre dominante del régimen LEO
 (Sección~\ref{sec:densidad}). Los resultados publicados son, en consecuencia,
 promedios sobre condiciones heterogéneas, y un promedio puede ocultar que un
