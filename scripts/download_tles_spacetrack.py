@@ -24,8 +24,15 @@ from dotenv import load_dotenv
 # Configuración SAOCOM-1A (ver CLAUDE.md §3)
 NORAD_ID = 43641
 
-# Ventana: últimos 18 meses (ver CLAUDE.md §4 volumetría)
-WINDOW_MONTHS = 18
+# Fecha de lanzamiento de SAOCOM-1A (CLAUDE.md §3). Por defecto se descarga la
+# vida completa del satelite: el recorte previo a 18 meses era una decision de
+# alcance, no un limite de la fuente, y dejaba el bin de actividad solar baja con
+# muy pocos episodios independientes (ver docs/hallazgo-maniobras.md §6).
+FECHA_LANZAMIENTO = datetime(2018, 10, 8, tzinfo=timezone.utc)
+
+# Meses hacia atras desde hoy. None = desde el lanzamiento.
+# Se puede acotar desde la linea de comandos: python3 script.py --meses 18
+WINDOW_MONTHS: int | None = None
 
 BASE_URL = "https://www.space-track.org"
 LOGIN_URL = f"{BASE_URL}/ajaxauth/login"
@@ -80,8 +87,13 @@ def main() -> None:
     user, pwd = load_credentials()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    meses = WINDOW_MONTHS
+    if "--meses" in sys.argv:
+        meses = int(sys.argv[sys.argv.index("--meses") + 1])
+
     end = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    start = end - timedelta(days=WINDOW_MONTHS * 30)
+    start = end - timedelta(days=meses * 30) if meses else FECHA_LANZAMIENTO
+    print(f"Ventana: {start.date()} -> {end.date()} ({(end - start).days} dias)")
 
     print(f"Ventana solicitada: {start.date()}  →  {end.date()}")
     print(f"NORAD: {NORAD_ID} (SAOCOM-1A)")
@@ -115,7 +127,7 @@ def main() -> None:
     print(f"\nGuardado:")
     print(f"  {path_3le}  ({path_3le.stat().st_size/1024:.1f} KB)")
     print(f"  {path_json}  ({path_json.stat().st_size/1024:.1f} KB)")
-    print(f"\nElsets descargados: ~{n_elsets} (esperado: 300-500 para 18 meses)")
+    print(f"\nElsets descargados: ~{n_elsets}")
     print(f"Registros JSON: {len(data_json)}")
 
     if data_json:

@@ -1,13 +1,16 @@
 """Descarga histórico de F10.7 y Ap desde CelesTrak (anónimo).
 
-Endpoint: https://celestrak.org/SpaceData/SW-Last5Years.csv
+Endpoint: https://celestrak.org/SpaceData/SW-All.csv
+Cubre desde 1957-10-01, o sea toda la vida de SAOCOM-1A (lanzado 2018-10-08).
+Antes se usaba SW-Last5Years.csv, que recortaba la ventana a 2021 en adelante
+y dejaba sin cubrir el minimo solar de 2019-2020 (ver docs/hallazgo-maniobras.md).
 Columnas relevantes para el TFM:
 - DATE          : fecha (YYYY-MM-DD)
 - F10.7_OBS     : flujo solar 10.7 cm observado (sfu)
 - F10.7_ADJ     : ajustado a 1 AU
 - AP_AVG        : índice geomagnético Ap promedio diario
 
-Output: data/raw/spaceweather/SW-Last5Years.csv
+Output: data/raw/spaceweather/SW-All.csv
 """
 
 from __future__ import annotations
@@ -17,9 +20,9 @@ from pathlib import Path
 
 import requests
 
-URL = "https://celestrak.org/SpaceData/SW-Last5Years.csv"
+URL = "https://celestrak.org/SpaceData/SW-All.csv"
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "data" / "raw" / "spaceweather"
-OUTPUT_FILE = OUTPUT_DIR / "SW-Last5Years.csv"
+OUTPUT_FILE = OUTPUT_DIR / "SW-All.csv"
 
 TIMEOUT_SECONDS = 60
 
