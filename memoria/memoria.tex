@@ -1,0 +1,1326 @@
+% oneside: margenes identicos en todas las paginas. El book por defecto usa
+% twoside y los alterna para encuadernacion, lo que en un PDF se lee como
+% parrafos desplazados. El estilo oficial ya habia eliminado las paginas en
+% blanco entre capitulos, asi que esto completa ese mismo criterio.
+\documentclass[11pt,a4paper,spanish,oneside]{book}
+\usepackage{estilo_unir-1}
+\usepackage{apacite}
+% float: permite fijar una tabla en su lugar exacto con [H],
+% para que no interrumpa el párrafo que la presenta.
+\usepackage{float}
+
+%--------------------------------------------------------------
+% Normalización tipográfica (2026-10-04)
+% Objetivo: que todas las tablas ocupen el mismo ancho y que el
+% espacio alrededor de los títulos sea el mismo en todo el texto.
+%--------------------------------------------------------------
+\usepackage{microtype}   % reduce los huecos grandes entre palabras al justificar
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{caption}
+
+% Columna de ancho proporcional: los pesos de cada tabla suman el nro. de columnas.
+\newcolumntype{R}[1]{>{\hsize=#1\hsize\raggedright\arraybackslash}X}
+
+% Un solo estilo de epígrafe para tablas y figuras.
+\captionsetup{font=small, labelfont=bf, skip=6pt,
+              justification=justified, singlelinecheck=false}
+
+% Espaciado uniforme antes/después de cada nivel de título.
+\titlespacing*{\section}      {0pt}{3.2ex plus 1ex minus .2ex}{1.8ex plus .2ex}
+\titlespacing*{\subsection}   {0pt}{2.8ex plus .8ex minus .2ex}{1.3ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{2.4ex plus .8ex minus .2ex}{1.0ex plus .2ex}
+
+% Margen de maniobra para la justificación: evita líneas desbordadas.
+\emergencystretch=1.5em
+
+\usepackage{hyperref}
+% hidelinks: hyperref dibuja por defecto un recuadro de color alrededor de cada
+% enlace (rojo en referencias internas, verde en citas). Los enlaces siguen
+% siendo navegables, pero sin marco ni color.
+\hypersetup{hidelinks}
+\numberwithin{equation}{chapter}
+%\usepackage{caption}
+\numberwithin{figure}{chapter}
+%\usepackage{chngcntr}
+%\counterwithin{equation}{chapter}
+%\counterwithin{figure}{chapter}
+%\counterwithin{table}{chapter}
+%\renewcommand\theequation{\thechapter.\arabic{equation}}
+%\renewcommand\thefigure{\thechapter.\arabic{figure}}
+%\renewcommand\thetable{\thechapter.\arabic{table}}
+%\renewcommand\theequation{\thechapter.\arabic{equation}}
+%\counterwithin{figure}{chapter}
+%\counterwithin{table}{chapter}
+%\renewcommand\thefigure{\thechapter.\arabic{figure}}
+%\renewcommand\thetable{\thechapter.\arabic{table}}
+%\renewcommand\thefigure{\thechapter.\arabic{figure}}
+%\makeatletter
+%\renewcommand\p@figure{\thechapter..\arabic{figure}}
+%\makeatother
+
+
+
+%---------------------------
+%título del trabajo y autor
+%---------------------------
+\title{PINNs frente a SGP4 para predicción orbital de SAOCOM-1A bajo actividad solar variable}
+\titulacion{Máster Universitario en Inteligencia Artificial}
+\author{Franco Bertoldi Mariglio}
+\date{PENDIENTE: fecha de depósito}
+\director{PENDIENTE: nombre del director}
+\nombreciudad{PENDIENTE: ciudad}
+
+%---------------------------
+%marges
+%---------------------------
+%\usepackage[margin=1.9cm]{geometry}
+%---------------------------
+%---------------------------
+%---------------------------
+%---------------------------
+\begin{document}
+\renewcommand{\listfigurename}{Índice de Ilustraciones}
+\renewcommand{\listtablename}{Índice de Tablas}
+\renewcommand{\contentsname}{Índice de Contenidos}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla} 
+
+\maketitle
+
+\frontmatter
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter{Resumen}
+{\bf Nota:} En este apartado se introducirá un breve resumen en español del trabajo realizado (extensión máxima: 150 palabras). Este resumen debe incluir el objetivo o propósito de la investigación, la metodología, los resultados y las conclusiones.
+
+
+{\bf Palabras Clave:} Se deben incluir de 3 a 5 palabras claves en español
+
+\chapter{Abstract}
+{\bf Nota:} En este apartado se introducirá un breve resumen en español del trabajo realizado (extensión máxima: 150 palabras). Este resumen debe incluir el objetivo o propósito de la investigación, la metodología, los resultados y las conclusiones.
+
+
+{\bf Palabras Clave:} Se deben incluir de 3 a 5 palabras claves en inglés
+
+
+
+
+\mainmatter
+\chapter{Introducción}
+
+\section{Motivación}
+
+El 4 de febrero de 2022 SpaceX perdió 40 de los 49 satélites Starlink que había
+lanzado dos días antes. La causa no fue una falla de fabricación ni un error de
+lanzamiento: fueron errores en el cálculo de los índices de clima espacial
+predichos y el consiguiente aumento no anticipado del arrastre atmosférico
+\cite{acciarini_2024_densidad}. El detalle que vuelve al episodio verdaderamente
+incómodo es que la tormenta geomagnética asociada fue \emph{solo menor}. Dos
+eyecciones de masa coronal consecutivas impactaron la Tierra el 3 y el 4 de
+febrero y produjeron un aumento promedio de la densidad termosférica de
+aproximadamente un 20\,\%, con picos locales de hasta el 60\,\% respecto del 2 de
+febrero \cite{acciarini_2024_densidad}. Es decir: no hizo falta un evento
+extremo. Bastó con que el estado de la atmósfera superior se apartara
+moderadamente de lo previsto para que una constelación entera terminara
+reentrando.
+
+Ese caso condensa el problema que motiva este trabajo. La predicción de la
+trayectoria de un satélite en órbita terrestre baja (\emph{low Earth orbit}, LEO)
+no está limitada hoy por la calidad de la mecánica celeste, que se conoce con
+enorme precisión, sino por el conocimiento del medio en el que el satélite se
+mueve. La densidad de la termosfera varía en órdenes de magnitud en función de la
+actividad solar y geomagnética, y esa variación es difícil de anticipar incluso
+con pocas horas de aviso.
+
+El contexto operativo agrava el asunto. Se estima que alrededor de un millón de
+objetos de más de un centímetro orbitan actualmente la Tierra, de los cuales solo
+unos treinta mil de más de diez centímetros están efectivamente catalogados y
+seguidos \cite{caldas_2024_survey}. Evitar una reacción en cadena de colisiones
+--- el llamado síndrome de Kessler --- exige predecir con exactitud dónde va a
+estar cada uno de esos objetos. Y ahí aparece la brecha: los métodos físicos
+aproximados de uso corriente acumulan errores del orden de los kilómetros en
+predicciones a siete días, una magnitud insuficiente cuando el objeto a evitar
+mide menos de un metro \cite{caldas_2024_survey}.
+
+El propagador que sostiene buena parte de esa operación cotidiana es SGP4
+(\emph{Simplified General Perturbations \#4}), diseñado para consumir el formato
+de conjunto de elementos de dos líneas (\emph{two-line element set}, TLE) que
+distribuyen públicamente los catálogos. SGP4 no es un modelo ingenuo: es una
+teoría analítica de perturbaciones afinada durante décadas contra el catálogo
+real, con implementación de referencia, casos de prueba y análisis de
+compatibilidad publicados \cite{vallado_2006_sgp4}. Pero es, por construcción, un
+modelo simplificado, y su tratamiento del arrastre atmosférico se apoya en un
+único coeficiente ajustado, el término $B^*$, que absorbe dentro de sí toda la
+complejidad del medio.
+
+La evidencia cuantitativa disponible sugiere que el cuello de botella no está en
+el propagador sino en la atmósfera. \citeA{oltrogge_2014_tle} caracterizaron
+paramétricamente la exactitud de SGP4 generando órbitas de verdad con un
+propagador numérico de alta fidelidad y ajustándoles TLEs. A 400\,km de altitud
+midieron 1,121\,km de error atribuible exclusivamente a la incapacidad de
+predecir el clima espacial, frente a 850\,m de error introducido por usar un TLE
+en lugar de una órbita de perturbaciones especiales. Dicho de otro modo: a esa
+altitud, el error que aporta el desconocimiento del medio supera al que aporta la
+simplificación del modelo. Esa asimetría es la que abre la puerta a los métodos
+basados en datos, porque sugiere que lo que hay que aprender no es la física
+orbital --- que ya está bien descripta --- sino el residuo que la física
+simplificada deja sin explicar.
+
+Sobre ese residuo trabaja la familia de métodos que este trabajo evalúa: las
+redes neuronales informadas por la física (\emph{physics-informed neural
+networks}, PINNs), formalizadas por \citeA{raissi_2019_pinn}. Una PINN incorpora
+las ecuaciones diferenciales que gobiernan el problema como término de la función
+de pérdida, de manera que la red no tiene que redescubrir la dinámica a partir de
+los datos: se le exige ajustar las observaciones \emph{y} satisfacer la física al
+mismo tiempo. En un problema con pocos datos, muestreo irregular y una parte
+física bien conocida, la promesa es atractiva.
+
+Hay, por último, una motivación local. SAOCOM-1A es el primer satélite de la
+constelación SAOCOM (\emph{Satélite Argentino de Observación COn Microondas}),
+desarrollado por la Comisión Nacional de Actividades Espaciales (CONAE) y
+construido por INVAP. Opera en una órbita heliosíncrona con un radar de apertura
+sintética en banda L, y ese tipo de misión impone requisitos estrictos de
+repetitividad de la traza: la utilidad interferométrica del producto depende de
+que el satélite vuelva a pasar por el mismo tubo orbital. La precisión de la
+predicción orbital no es, para una misión así, una cuestión académica. Y sin
+embargo, hasta donde alcanzó la revisión bibliográfica de este trabajo, ningún
+estudio de la literatura de aprendizaje automático aplicado a astrodinámica usa a
+SAOCOM-1A como caso.
+
+\section{Planteamiento del problema}
+
+El problema concreto que aborda este trabajo se enuncia así: \emph{dado
+únicamente el histórico público de TLEs de un satélite LEO, ¿bajo qué condiciones
+de actividad solar una red neuronal informada por la física predice su posición
+futura mejor que el propagador estándar de la industria?}
+
+Conviene desarmar el enunciado, porque cada cláusula responde a una restricción
+deliberada.
+
+\textbf{«Únicamente el histórico público de TLEs».} El trabajo se apoya en datos
+abiertos: el catálogo de \emph{space-track.org} y CelesTrak para los elementos
+orbitales, y las series de índices de clima espacial de CelesTrak para la
+actividad solar. No se solicitaron datos al operador.
+
+\textbf{«Bajo qué condiciones de actividad solar».} Esta es la cláusula que
+define el aporte. La revisión del estado del arte (Capítulo~\ref{cap:sota})
+muestra que la pregunta \emph{«¿puede una PINN predecir órbitas LEO a partir de
+TLEs?»} ya tiene respuesta publicada \cite{mahmud_2026_pinn}, y que la pregunta
+\emph{«¿se puede superar a SGP4?»} también, y con márgenes amplios
+\cite{levit_2011_tle,acciarini_2025_dsgp4}. Lo que no está respondido es
+\emph{dónde} se sostiene la ventaja: ningún trabajo de los revisados segmenta sus
+resultados por nivel de actividad solar. Como la actividad solar es precisamente
+la variable que gobierna la incertidumbre dominante en LEO, esa omisión es un
+hueco sustantivo y no una curiosidad metodológica.
+
+\textbf{«Mejor que el propagador estándar de la industria».} La comparación se
+hace contra SGP4 tal como se lo usa realmente, alimentado con TLEs públicos, no
+contra su rendimiento paramétrico ideal. La distinción importa: las discrepancias
+observadas entre TLEs publicados y efemérides de satélites bien conocidos han
+llegado a exceder diez o veinte veces el rendimiento caracterizado en condiciones
+controladas \cite{oltrogge_2014_tle}.
+
+La comparativa incluye cuatro soluciones. Además de SGP4 como referencia de la
+industria, se incorpora un ajuste por lotes con propagador numérico al estilo de
+\citeA{levit_2011_tle}, que es el estado del arte no basado en aprendizaje
+automático y el rival realmente exigente; un perceptrón multicapa (\emph{multilayer
+perceptron}, MLP) sin término físico, que funciona como control experimental; y la
+PINN, que es la técnica focal. El MLP cumple un papel específico: si la PINN
+gana, hay que poder atribuir la ganancia al componente físico y no a la capacidad
+expresiva de la red.
+
+La evaluación usa las tres direcciones del marco solidario al satélite: el error
+a lo largo de la trayectoria (\emph{along-track}), el transversal
+(\emph{cross-track}) y el radial. El \emph{along-track} es la métrica principal,
+porque es la componente dominante del error de propagación y la que crece con la
+edad del elemento orbital, mientras que las otras dos permanecen acotadas. Los
+horizontes evaluados son de uno, tres y siete días, elegidos porque la literatura
+sitúa en los siete días el punto donde el error de los métodos físicos
+aproximados alcanza la escala kilométrica \cite{caldas_2024_survey}.
+
+\section{Hipótesis de trabajo}
+
+El trabajo se organiza alrededor de tres hipótesis falsables, formuladas de modo
+que cualquier resultado --- confirmación, refutación o resultado parcial --- sea
+informativo. Se enuncian acá de forma resumida y se desarrollan en el
+Capítulo~\ref{cap:objetivos}.
+
+\begin{itemize}
+	\item \textbf{H1 (modesta).} En condiciones de actividad solar nominal, la
+	PINN no supera a SGP4 en error \emph{along-track} medio en horizontes de uno
+	a siete días. Se admite explícitamente que SGP4, optimizado durante décadas
+	contra el catálogo real, es difícil de superar en su zona de comodidad
+	\cite{vallado_2006_sgp4}.
+
+	\item \textbf{H2 (la apuesta).} En ventanas de alta actividad solar la PINN
+	reduce el error \emph{along-track} medio respecto de SGP4, con significancia
+	estadística. Su sostén físico es la asimetría medida por
+	\citeA{oltrogge_2014_tle} entre el error por clima espacial y el error del
+	propagador, y la evidencia de que los índices geomagnéticos se predicen mal
+	incluso con un día de anticipación \cite{parker_2024_gannon}.
+
+	\item \textbf{H3 (control).} El MLP sin término físico rinde peor que SGP4 y
+	que la PINN en todas las condiciones, lo que permitiría atribuir cualquier
+	ventaja de la PINN al componente físico.
+\end{itemize}
+
+\section{Alcance, aporte y limitaciones}
+
+Conviene decir desde el principio qué \emph{no} es este trabajo, porque la
+revisión bibliográfica obligó a recortar la formulación original del aporte.
+
+No es aporte aplicar PINNs a la predicción orbital de satélites LEO a partir de
+TLEs: eso ya está hecho y publicado \cite{mahmud_2026_pinn}. Tampoco lo es
+superar a SGP4, que fue superado por un método clásico sin aprendizaje automático
+hace más de una década y por un margen mucho mayor que el que este trabajo
+persigue \cite{levit_2011_tle}, y más recientemente por esquemas que acoplan
+redes neuronales a un SGP4 diferenciable \cite{acciarini_2025_dsgp4}. Tampoco lo
+es, en términos generales, acoplar aprendizaje automático con física orbital.
+
+El aporte que sí se reivindica es metodológico y condicional: \emph{determinar
+bajo qué condiciones de actividad solar una PINN conserva ventaja sobre el
+propagador estándar de la industria, con validación estadística y sobre un caso
+de estudio no cubierto por la literatura}. Se apoya en cuatro elementos, cada uno
+trazable a un hueco documentado en el Capítulo~\ref{cap:sota}:
+
+\begin{enumerate}
+	\item \textbf{Estratificación por actividad solar.} Ninguno de los trabajos
+	revisados segmenta sus resultados por nivel de flujo solar F10.7.
+	\item \textbf{Protocolo estadístico explícito.} Prueba de Wilcoxon de rangos
+	con signo sobre muestras pareadas, intervalos de confianza por
+	\emph{bootstrap} y corrección de Bonferroni por comparaciones múltiples.
+	\item \textbf{Métricas en el marco solidario al satélite} en lugar de error de
+	posición agregado, que es lo que permite interpretar físicamente el
+	resultado.
+	\item \textbf{El caso SAOCOM-1A}, ausente de esta literatura.
+\end{enumerate}
+
+Las limitaciones son igual de explícitas. El estudio se acota a un único
+satélite, de modo que ninguna conclusión se extrapola a escala de catálogo. La
+ausencia de efemérides de precisión públicas para SAOCOM-1A obliga a construir
+una verdad de referencia derivada, con las cautelas metodológicas que se detallan
+en el Capítulo~\ref{cap:desarrollo}. Y la ventana temporal de datos, que coincide
+con el máximo del ciclo solar 25, ofrece cobertura privilegiada para las
+condiciones de alta actividad pero deja los regímenes de actividad baja
+comparativamente menos representados.
+
+\section{Estructura del trabajo}
+
+El resto de la memoria se organiza como sigue.
+
+El \textbf{Capítulo~\ref{cap:sota}} desarrolla el contexto y el estado del arte
+sobre cuatro ejes: la propagación orbital clásica y los límites medidos de SGP4;
+la densidad termosférica y la actividad solar como fuente dominante de
+incertidumbre; las PINNs como método, incluyendo sus patologías de entrenamiento
+documentadas; y el panorama de aplicaciones de aprendizaje automático y PINNs a
+la astrodinámica. Cierra con una síntesis comparativa que ubica el aporte de este
+trabajo respecto de cada antecedente.
+
+El \textbf{Capítulo~\ref{cap:requisitos}} identifica los requisitos funcionales y
+no funcionales del sistema experimental. El
+\textbf{Capítulo~\ref{cap:objetivos}} formaliza el objetivo general, los
+objetivos específicos y las tres hipótesis. El
+\textbf{Capítulo~\ref{cap:desarrollo}} describe el desarrollo: obtención y
+depuración de datos, construcción de la verdad de referencia, implementación de
+las cuatro soluciones comparadas, diseño experimental y resultados. El
+\textbf{Capítulo~\ref{cap:conclusiones}} discute las conclusiones frente a cada
+hipótesis y propone líneas de trabajo futuro.
+
+
+\chapter{Contexto y Estado del Arte}
+\label{cap:sota}
+
+Este capítulo revisa la literatura que enmarca el trabajo y, sobre todo, delimita
+qué queda efectivamente sin responder. Se organiza en cuatro ejes que van de lo
+establecido a lo abierto: la propagación orbital clásica y la magnitud medida de
+su error (Sección~\ref{sec:clasica}); la física del arrastre atmosférico y su
+acoplamiento con la actividad solar, que es donde se origina la incertidumbre
+dominante (Sección~\ref{sec:densidad}); las redes neuronales informadas por la
+física como método, con sus fallos documentados (Sección~\ref{sec:pinns}); y las
+aplicaciones de aprendizaje automático y PINNs a la astrodinámica, donde se
+ubican los antecedentes directos (Sección~\ref{sec:astroml}). La
+Sección~\ref{sec:sintesis} cierra con una comparación sistemática y con la
+declaración explícita de los huecos que quedaron sin cubrir en la propia
+revisión.
+
+Una advertencia metodológica antes de empezar. Varias cifras que circulan como
+consenso en este dominio --- notablemente la heurística de que un TLE tiene
+alrededor de un kilómetro de error en su época y crece entre uno y tres
+kilómetros por día --- aparecen repetidas en fuentes secundarias sin que sea
+sencillo rastrearlas a una medición primaria. En este capítulo se citan
+únicamente las cifras que fue posible trazar al trabajo que las mide,
+indicando en cada caso el régimen orbital y la verdad de referencia con que se
+obtuvieron.
+
+\section{Método de la revisión}
+\label{sec:metodo_revision}
+
+La revisión se organizó en dos rondas con criterios de admisión distintos, y
+conviene explicitarlos porque determinan qué se cita y con qué grado de
+confianza.
+
+La \textbf{primera ronda} fue de tamizado. Se hicieron búsquedas dirigidas en
+repositorios y bases académicas combinando los cuatro ejes del problema
+--- propagación orbital y SGP4, densidad termosférica y actividad solar, redes
+neuronales informadas por la física, y aplicaciones de aprendizaje automático a
+astrodinámica --- y se recogió el metadato de cada candidato. Ese metadato se tomó
+del registro bibliográfico que publica el propio editor, recuperado a través de
+su identificador de objeto digital.
+
+La \textbf{segunda ronda} fue de lectura. Se obtuvieron los textos completos de
+acceso abierto de los trabajos que habían pasado el tamizado, verificando la
+identidad de cada archivo contra su primera página y se contrastó cada
+afirmación que iba a citarse contra el texto que la sostiene. Esa segunda pasada
+corrigió tres conclusiones de la primera: un trabajo al que se había atribuido la
+medición de la exactitud de SGP4 resultó ser un documento de implementación sin
+cifras de error; otro al que se había supuesto uso del índice F10.7 usa en
+realidad un conjunto de descriptores distinto; y en un tercero se había atribuido
+mal la coautoría.
+
+Se aplicaron tres criterios de exclusión. No se citan trabajos cuyo texto no se
+pudo verificar. No se citan cifras que no se pudieron trazar a la fuente que las
+mide, por difundidas que estén. Y los preprints sin revisión por pares se
+admitieron como insumo de diseño experimental pero no como evidencia, salvo
+cuando son la versión abierta de un trabajo publicado o cuando constituyen la
+referencia canónica de una contribución ampliamente adoptada --- que es el caso
+de varios de los trabajos metodológicos sobre PINNs.
+
+\section{El caso de estudio: SAOCOM-1A}
+\label{sec:saocom}
+
+SAOCOM-1A es el primer satélite de la constelación SAOCOM, un programa de
+observación de la Tierra de la Comisión Nacional de Actividades Espaciales de
+Argentina, con el satélite construido por INVAP. Fue lanzado el 8 de octubre de
+2018 desde la Base Vandenberg a bordo de un Falcon 9 y opera un radar de apertura
+sintética en banda L en una órbita heliosíncrona retrógrada cuasi-circular. En el
+catálogo público figura con el número 43641 y el designador internacional
+2018-076A.
+
+La elección del caso responde a tres razones. La primera es de pertinencia
+técnica: el régimen orbital de SAOCOM-1A --- LEO, heliosíncrono, excentricidad
+prácticamente nula --- es precisamente el régimen donde el arrastre atmosférico
+domina el presupuesto de error y donde se ubican los antecedentes más cercanos
+(Secciones~\ref{sec:levit} y \ref{sec:mahmud}). La segunda es de disponibilidad:
+todos los datos necesarios son públicos y gratuitos. La tercera es que el
+satélite está ausente de la literatura revisada, de modo que el estudio agrega un
+caso al registro en lugar de repetir uno.
+
+\subsection{Parámetros orbitales medidos}
+
+Los parámetros de diseño de la misión no describen bien el estado actual del
+satélite. La Tabla~\ref{tab:saocom} compara los valores de diseño con los promedios calculados sobre los 2.244 conjuntos de elementos
+descargados para la ventana comprendida entre el 23 de noviembre de 2024 y el 16
+de mayo de 2026.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|R{1.375}|R{0.906}|R{0.906}|R{0.813}|}
+\hline
+\textbf{Parámetro} & \textbf{Diseño (2018)} & \textbf{Medido (2024--2026)} & \textbf{Diferencia} \\
+\hline
+Inclinación & 97,89$^\circ$ & 97,888$^\circ$ & $\approx 0$ \\
+\hline
+Excentricidad & --- & 0,000141 & --- \\
+\hline
+Semieje mayor & --- & 7.000,67 km & --- \\
+\hline
+Altitud media & 634,56 km & 622,53 km & $-12{,}03$ km \\
+\hline
+Movimiento medio & --- & 14,8216 rev/día & --- \\
+\hline
+$B^*$ (primer elemento) & --- & $1{,}71\times10^{-4}$ & --- \\
+\hline
+\end{tabularx}
+\caption{Parámetros orbitales de SAOCOM-1A: diseño frente a catálogo. Valores
+medidos como promedio sobre 2.244 conjuntos de elementos del período
+2024-11-23 a 2026-05-16. Elaboración propia.}
+\label{tab:saocom}
+\end{table}
+
+La pérdida de algo más de doce kilómetros de altitud en unos seis años y medio,
+del orden de 1,8\,km por año, es la firma acumulada del arrastre. Tiene dos
+consecuencias prácticas. La primera, metodológica: ningún parámetro se codifica
+en el software a partir de la documentación de misión; todos se leen de los
+elementos descargados. La segunda, sustantiva: el satélite está efectivamente
+sometido al fenómeno que este trabajo quiere modelar, y con una magnitud
+medible.
+
+\subsection{Densidad de muestreo}
+
+El catálogo publica elementos de SAOCOM-1A con una frecuencia considerablemente
+mayor que la típica de un objeto LEO. Sobre la ventana analizada se contabilizan
+4,16 conjuntos por día en promedio, con una mediana de 4,86 horas entre
+publicaciones consecutivas y dieciocho huecos superiores a las veinticuatro
+horas, el mayor de sesenta horas.
+
+Esa densidad es una ventaja para el diseño experimental: permite construir más
+ventanas de evaluación independientes de las previstas y da resolución temporal
+suficiente para detectar maniobras por los saltos discontinuos que dejan en el
+semieje mayor. También obliga a una decisión: usar el cien por ciento de los
+datos disponibles no es necesariamente lo correcto, y el volumen de datos entra
+como una de las variables del estudio de ablación.
+
+\subsection{Cobertura de actividad solar}
+
+Como la estratificación por actividad solar es el eje del trabajo, la
+distribución real de F10.7 dentro de la ventana de datos determina si las
+hipótesis son contrastables. La Tabla~\ref{tab:f107} la resume, sobre los valores
+observados de la serie pública, excluidos los valores pronosticados que el
+archivo distribuye junto con los observados.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|R{1.263}|R{1.053}|R{0.842}|R{0.842}|}
+\hline
+\textbf{Régimen} & \textbf{Umbral F10.7} & \textbf{Días} & \textbf{Proporción} \\
+\hline
+Bajo & $<$ 120 sfu & 91 & 16,7\,\% \\
+\hline
+Medio & 120--150 sfu & 182 & 33,5\,\% \\
+\hline
+Alto & $>$ 150 sfu & 271 & 49,8\,\% \\
+\hline
+\end{tabularx}
+\caption{Distribución de la actividad solar en la ventana de datos, según valores
+observados de F10.7. Elaboración propia.}
+\label{tab:f107}
+\end{table}
+
+La ventana coincide con el máximo del ciclo solar 25, de modo que el régimen de
+alta actividad está ampliamente representado, mientras que el de baja actividad
+queda comparativamente menos poblado. Es una asimetría afortunada para H2 y una
+limitación declarada para H1.
+
+% TODO: falta dato — el máximo de F10.7 observado dentro de la ventana es de
+% 316,5 sfu (2025-08-30), por encima del récord histórico habitualmente citado.
+% Queda pendiente contrastarlo contra la serie de NOAA/SWPC antes de usar el
+% valor en la memoria; por eso no figura en el cuerpo del texto.
+
+\section{Propagación orbital clásica: SGP4 y sus límites}
+\label{sec:clasica}
+
+\subsection{El problema dinámico}
+
+La trayectoria de un satélite artificial es la solución de un problema de valor
+inicial: dado un estado --- posición y velocidad --- en un instante, integrar las
+ecuaciones de movimiento hacia adelante. El término dominante es la atracción
+gravitatoria de una Tierra puntual, pero para un objeto en LEO las perturbaciones
+que se le superponen son las que determinan la calidad de la predicción a días
+vista.
+
+La primera en magnitud es el achatamiento terrestre, que se describe mediante el
+segundo armónico zonal del geopotencial, $J_2$. Su efecto secular incluye la
+precesión del nodo ascendente, y es justamente ese efecto el que hace posible la
+órbita heliosíncrona: eligiendo adecuadamente inclinación y semieje mayor, la
+precesión inducida por $J_2$ iguala el movimiento aparente del Sol y el plano
+orbital conserva su orientación respecto de la iluminación. SAOCOM-1A, con una
+inclinación medida de 97,888$^\circ$, es un caso de libro de este régimen.
+
+La segunda es el arrastre atmosférico. A diferencia de $J_2$, que se conoce con
+gran exactitud, el arrastre depende de la densidad del medio, que es la variable
+peor conocida del problema. Su efecto característico es un decaimiento monótono
+del semieje mayor, y por lo tanto del período orbital, que se acumula como un
+adelanto progresivo del satélite respecto de lo predicho. De ahí que el error de
+propagación en LEO sea dominantemente \emph{along-track}: un error pequeño en el
+semieje mayor se traduce en un error de período, y el error de período se integra
+linealmente en el tiempo. Las componentes radial y \emph{cross-track}, en cambio,
+permanecen acotadas y oscilatorias. Esta estructura del error es la que justifica
+elegir el \emph{along-track} como métrica principal.
+
+Para fijar notación, el modelo dinámico que este trabajo impone como residuo
+físico retiene los dos términos dominantes sobre el término kepleriano:
+
+\begin{equation}\label{eq:dinamica}
+	\ddot{\mathbf{r}} = -\frac{\mu}{\|\mathbf{r}\|^{3}}\,\mathbf{r}
+	\;+\; \mathbf{a}_{J_2}(\mathbf{r})
+	\;+\; \mathbf{a}_{\text{drag}}(\mathbf{r}, \dot{\mathbf{r}}),
+\end{equation}
+
+donde $\mathbf{r}$ es el vector de posición geocéntrico, $\mu$ el parámetro
+gravitacional terrestre, $\mathbf{a}_{J_2}$ la aceleración perturbadora asociada
+al segundo armónico zonal y $\mathbf{a}_{\text{drag}}$ la aceleración por
+arrastre, que depende de la densidad local del medio y de la velocidad relativa
+del satélite respecto de la atmósfera. La asimetría de conocimiento entre los
+tres términos es total: los dos primeros se calculan con exactitud sobrada para
+el horizonte de siete días, mientras que el tercero arrastra la incertidumbre de
+la densidad. Toda la dificultad del problema se concentra en el último sumando, y
+la Sección~\ref{sec:densidad} se ocupa de cuantificar cuánta es.
+
+Esa asimetría es justamente la que vuelve atractiva la aproximación
+physics-informed: lo que queda por aprender no es la dinámica completa sino la
+porción que la Ecuación~\ref{eq:dinamica}, con un modelo de densidad
+simplificado, no alcanza a explicar.
+
+De acuerdo con lo que reportan \citeA{acciarini_2024_densidad}, el arrastre
+atmosférico es la principal fuerza perturbadora y la mayor fuente de
+incertidumbre para objetos espaciales por debajo de los 1.000\,km de altitud.
+% TODO: falta dato — esa afirmación la atribuyen a Berger et al. (2020); no se
+% consiguió el texto original. Citar a Berger directamente o mantener la cita
+% indirecta declarándola como tal.
+
+\subsection{El TLE: qué contiene y qué no}
+
+El catálogo público distribuye el estado de los objetos rastreados en formato
+TLE, un registro de texto de ancho fijo que codifica seis elementos orbitales más
+el coeficiente de arrastre $B^*$. Hay dos propiedades del formato que condicionan
+todo lo que se haga con él.
+
+La primera es que los elementos de un TLE son \emph{medios}, no osculadores: se
+les removieron analíticamente las variaciones periódicas de corto plazo. Un
+elemento osculador describe la elipse instantánea tangente a la trayectoria real;
+uno medio es un promedio que solo tiene sentido dentro de la teoría de
+perturbaciones que lo generó. Alimentar un propagador distinto con elementos
+medios de SGP4 introduce un error sistemático que no proviene de los datos sino
+de la inconsistencia teórica.
+
+La segunda es que $B^*$ no es un coeficiente balístico físico. Es un parámetro de
+ajuste interno de la teoría, que absorbe tanto el arrastre real como los errores
+de modelado que el propagador no puede representar. Esto lo vuelve un proxy
+imperfecto de la actividad atmosférica: su variación temporal mezcla señal física
+con compensación de error.
+
+\subsection{SGP4 y la referencia de implementación}
+
+SGP4 es el propagador analítico diseñado específicamente para consumir TLEs.
+Incorpora el efecto de $J_2$ y un modelo de arrastre simplificado, y produce
+posición y velocidad en forma cerrada, sin integración numérica, lo que lo vuelve
+extraordinariamente barato de evaluar --- una propiedad que explica su
+persistencia operativa tanto como su exactitud.
+
+La referencia canónica de la implementación moderna es
+\citeA{vallado_2006_sgp4}, que liberó código fuente, casos de prueba y un
+análisis de compatibilidad con la versión utilizada por el Departamento de
+Defensa estadounidense. Su aporte central fue documentar que el código público en
+circulación había divergido del que efectivamente genera los TLEs, una
+discrepancia que invalidaba silenciosamente comparaciones previas.
+
+Vale una precisión, porque afecta cómo se cita este trabajo: es un documento de
+\emph{implementación}. Se lo cita para establecer qué es SGP4 y para el hecho de
+la divergencia entre código público y operativo, no para la magnitud de su error.
+La revisión de este trabajo buscó explícitamente cifras de exactitud en ese
+documento y no las encontró.
+
+\subsection{Cuánto se equivoca SGP4: la evidencia primaria}
+\label{sec:error_sgp4}
+
+Dos trabajos permiten anclar la magnitud del error con medición propia.
+
+\citeA{oltrogge_2014_tle} hicieron una caracterización paramétrica. Generaron
+órbitas de verdad con un propagador numérico de fuerzas completas y clima
+espacial variable en el tiempo, les ajustaron TLEs mediante el proceso
+denominado \emph{Enhanced GP}, propagaron esos TLEs y midieron la diferencia
+posicional contra la verdad, barriendo altitudes desde 350\,km hasta la órbita
+geosíncrona y varias combinaciones de inclinación y ascensión recta del nodo.
+
+Sus tres resultados relevantes acá son:
+
+\begin{enumerate}
+	\item El proceso de ajuste, y por extensión la teoría SGP4 subyacente,
+	funciona típicamente mejor que un kilómetro en todo el rango de altitudes
+	analizado.
+	\item A 400\,km de altitud, el error debido exclusivamente a la incapacidad
+	de predecir el clima espacial es de 1,121\,km, mientras que el error
+	introducido por usar un TLE en lugar de una órbita de perturbaciones
+	especiales es menor a un kilómetro (850\,m).
+	\item Las discrepancias reales observadas entre TLEs publicados y efemérides
+	de satélites bien conocidos han excedido diez o incluso veinte veces ese
+	rendimiento caracterizado paramétricamente, por maniobras no informadas,
+	submuestreo de observaciones, mala asociación de trazas y cruzamiento de
+	identificadores.
+\end{enumerate}
+
+El segundo punto es el hallazgo más importante de toda la revisión para el
+planteo de este trabajo, porque constituye evidencia primaria y cuantitativa de
+que \emph{el error por clima espacial supera al error del propio propagador}. Es
+exactamente la premisa que sostiene H2, y pasa de ser una intuición razonable a
+ser un dato medible. Ahora bien, la cifra corresponde a 400\,km de altitud y la
+densidad atmosférica cae fuertemente con la altura; SAOCOM-1A opera unos 220\,km
+más arriba. La cifra se usa acá para el argumento cualitativo --- el clima
+espacial domina --- y no como predicción del error esperable en este caso.
+
+El tercer punto tiene una consecuencia que atraviesa todo el capítulo: el
+rendimiento \emph{paramétrico} de SGP4, medido en condiciones controladas, es
+mucho mejor que el rendimiento \emph{operativo} con TLEs reales. Al comparar
+contra SGP4 hay que declarar cuál de los dos se está midiendo. Este trabajo mide
+el operativo, porque usa TLEs públicos tal como se publican.
+
+El segundo anclaje viene de \citeA{levit_2011_tle}, y se desarrolla en la
+subsección siguiente porque su aporte no es solo diagnóstico sino correctivo.
+
+\subsection{El estado del arte no basado en aprendizaje automático}
+\label{sec:levit}
+
+\citeA{levit_2011_tle} plantearon un procedimiento conceptualmente simple y
+metodológicamente exigente. Toman el catálogo público de TLEs, derivan vectores
+de estado de TLEs sucesivos, y les ajustan una órbita mediante corrección
+diferencial por mínimos cuadrados por lotes usando un propagador numérico de alta
+precisión. Después propagan hacia adelante la órbita ajustada. La clave del
+método es que los TLEs dejan de usarse como estado inicial y pasan a usarse como
+pseudo-observaciones: el ruido de cada elemento individual se promedia sobre la
+ventana de ajuste.
+
+La validación es externa e independiente: comparan contra efemérides de precisión
+derivadas del \emph{International Laser Ranging Service} (ILRS) para varios
+satélites, incluyendo objetos de la congestionada región heliosíncrona. El
+resultado que reportan es un error de rango predicho que crece a una tasa típica
+de 100\,metros por día, aproximadamente una mejora de diez veces sobre los TLEs
+propagados con su propagador analítico asociado. En sus propios términos, los
+errores del método son de unos 3\,km a treinta días vista.
+
+Este resultado tiene dos consecuencias para el trabajo.
+
+La primera es positiva: cierra, por fin con fuente primaria, la cuestión de la
+magnitud del error de SGP4. No hace falta deducirla del factor de mejora, porque
+el propio trabajo la reporta de forma directa: los TLEs de los objetos analizados
+presentan un sesgo instantáneo de rango respecto de la verdad de
+$0{,}8 \pm 0{,}3$\,km, y el error crece a razón de aproximadamente
+$1{,}5$\,km/día \cite{levit_2011_tle}.
+
+Ese par de cifras es el que la literatura divulgativa repite como regla de
+pulgar --- del orden de un kilómetro en la época, con un crecimiento de entre uno
+y tres kilómetros diarios --- sin referirla a una medición concreta. Conviene
+entonces acotar su alcance en lugar de adoptarla como constante: es error de
+\emph{rango}, no \emph{along-track} puro; corresponde a los objetos rastreados
+por el ILRS que los autores emplearon; y es un valor típico con dispersión
+declarada, no una cota superior.
+
+La segunda obliga a reformular la ambición del trabajo. Superar a SGP4 no es la
+vara alta. Un método clásico de 2011, sin ningún componente de aprendizaje
+automático, ya lo supera por un factor de diez en el mismo régimen orbital que
+ocupa SAOCOM-1A. Cualquier resultado de este trabajo que se presente como
+«superamos a SGP4» sería, en el mejor de los casos, redundante. La vara relevante
+es otra: superar a SGP4 \emph{sin} necesitar un propagador numérico de alta
+precisión y un ajuste por lotes por objeto, o bien caracterizar \emph{dónde} se
+sostiene la ventaja. De ahí que este trabajo incorpore el método de
+\citeA{levit_2011_tle} como segundo punto de comparación y no se conforme con
+SGP4.
+
+Conviene señalar también lo que ese trabajo no cubre. No segmenta resultados por
+nivel de actividad solar, y no discute el costo computacional comparado, que es
+relevante porque el método requiere integración numérica y ajuste por lotes para
+cada objeto --- un perfil de costo muy distinto al de una red entrenada, que
+evalúa en tiempo prácticamente constante.
+
+\subsection{Una nota sobre la verdad de referencia}
+
+Los dos trabajos anteriores ilustran el problema que todo estudio de este tipo
+enfrenta: contra qué se mide el error. \citeA{oltrogge_2014_tle} usan una órbita
+generada por un propagador numérico de fuerzas completas; \citeA{levit_2011_tle}
+usan efemérides derivadas de telemetría láser del ILRS. No son equivalentes: la
+primera es otro modelo, la segunda es medición. La distinción no es retórica,
+porque cuando el método evaluado y la verdad de referencia comparten maquinaria,
+el resultado corre riesgo de ser circular. Este trabajo enfrenta el problema con
+una restricción adicional: SAOCOM-1A no lleva retrorreflectores láser y no es
+objetivo del ILRS, de modo que la vía de \citeA{levit_2011_tle} no está
+disponible tal cual. El tratamiento de esta cuestión se desarrolla en el
+Capítulo~\ref{cap:desarrollo}.
+
+\section{Densidad termosférica y actividad solar}
+\label{sec:densidad}
+
+\subsection{El eslabón físico}
+
+La cadena causal que conecta el Sol con el error de predicción orbital es corta y
+está bien establecida. La radiación solar en el extremo ultravioleta calienta la
+termosfera; la termosfera se expande; la densidad a una altitud dada aumenta; el
+arrastre sobre el satélite crece; el semieje mayor decae más rápido de lo
+previsto; y el satélite aparece adelantado respecto de la predicción. Cada
+eslabón es conocido. Lo que no se conoce con suficiente anticipación es la
+entrada: cuánta radiación y cuánto forzamiento geomagnético va a haber.
+
+En la práctica operativa esa entrada se resume en dos familias de índices. El
+flujo radioeléctrico solar a 10,7\,cm de longitud de onda, conocido como F10.7 y
+medido en unidades de flujo solar, funciona como proxy del forzamiento solar de
+fondo y es la entrada estándar de los modelos empíricos de densidad. Los índices
+geomagnéticos $K_p$, $a_p$ y $A_p$, en cambio, capturan el forzamiento episódico
+asociado a tormentas. Los dos son necesarios: F10.7 describe el nivel base y
+varía con la rotación solar y el ciclo de once años, mientras que los índices
+geomagnéticos describen los eventos.
+
+Este trabajo usa F10.7 como variable de estratificación. La justificación honesta
+no es que sea el mejor descriptor disponible, sino que es la entrada estándar de
+los modelos de densidad operativos, es un valor diario simple, y está disponible
+públicamente con serie histórica larga. Como se verá en la
+Sección~\ref{sec:exogenas}, el trabajo más cercano en la idea de condicionar la
+predicción por el estado del medio usa un conjunto de descriptores distinto, lo
+que obliga a explicitar esta elección en vez de darla por evidente.
+
+\subsection{Modelos empíricos de densidad y sus límites}
+
+Los modelos de densidad termosférica de uso operativo --- NRLMSISE-00, JB2008,
+las variantes del \emph{Drag Temperature Model} y los modelos físicos de
+circulación general --- son modelos empíricos o semiempíricos, ajustados a
+observaciones históricas y parametrizados por índices de actividad solar y
+geomagnética. \citeA{acciarini_2024_densidad} usan NRLMSISE-00 y JB-08 como línea
+base para su comparación y reportan que estos modelos operan con errores
+porcentuales absolutos medios en el rango del 40 al 60\,\%.
+
+% TODO: falta dato — no se ficharon los artículos primarios de NRLMSISE-00,
+% JB2008 ni DTM. Mientras tanto, esta subsección cita esos modelos solo a través
+% de Acciarini et al. (2024), que es quien los evalúa. Conseguir las fuentes
+% primarias antes del depósito.
+
+Ese orden de error tiene una consecuencia directa: si la densidad se conoce con
+un margen del 40 al 60\,\%, la aceleración por arrastre --- que es proporcional a
+la densidad --- arrastra el mismo margen, y ese error se integra dos veces hasta
+convertirse en error de posición.
+
+\subsection{Aprendizaje automático para densidad termosférica}
+
+\citeA{acciarini_2024_densidad} constituyen la referencia directa de que este
+problema admite tratamiento por aprendizaje automático. Entrenan modelos sobre
+densidades derivadas de determinación orbital precisa de las misiones CHAMP,
+GOCE, GRACE y SWARM-A/B, y los comparan contra NRLMSISE-00 y JB-08
+\emph{alimentándolos con las mismas entradas}, que es la condición que vuelve la
+comparación informativa. Los modelos aprendidos reducen el error porcentual
+absoluto medio desde el rango del 40--60\,\% hasta aproximadamente el 20\,\%, una
+reducción del orden del 60\,\% respecto de los modelos semiempíricos. Publican
+además el modelo resultante y un paquete abierto de ingestión y evaluación de
+datos, lo que facilita la reproducibilidad.
+
+Dos lecturas de este resultado importan acá. La primera es que confirma que hay
+señal aprendible en el problema: los modelos empíricos no están saturando la
+información disponible en los índices. La segunda es más sutil: el trabajo mejora
+la \emph{densidad}, no la \emph{órbita}. Entre una y otra median el coeficiente
+balístico del objeto, su actitud y la integración de la dinámica, cada uno con su
+propia incertidumbre. Que la densidad mejore un 60\,\% no implica que la
+predicción orbital mejore en la misma proporción.
+
+\subsection{Evidencia de fallo bajo eventos concretos}
+
+Dos episodios documentados en la literatura revisada muestran qué pasa cuando
+esta cadena se rompe.
+
+El primero ya se mencionó en la introducción. El 4 de febrero de 2022 SpaceX
+perdió 40 de sus 49 satélites Starlink recién lanzados por errores en los índices
+de clima espacial predichos y el aumento inesperado de arrastre consiguiente,
+\emph{con una tormenta geomagnética que fue solamente menor}: dos eyecciones de
+masa coronal consecutivas el 3 y 4 de febrero produjeron un aumento promedio de
+densidad termosférica cercano al 20\,\%, con picos locales de hasta el 60\,\%
+respecto del 2 de febrero \cite{acciarini_2024_densidad}. El valor de este caso
+como argumento es que fija la escala del problema en un evento ordinario, no en
+un récord histórico.
+
+El segundo es la tormenta Gannon. Entre el 10 y el 12 de mayo de 2024 la Tierra
+recibió la mayor tormenta geomagnética en más de veinte años, originada en
+varias fulguraciones de clase X y al menos cinco eyecciones de masa coronal
+procedentes de la región activa AR3664 \cite{parker_2024_gannon}.
+\citeA{parker_2024_gannon} analizaron el histórico de TLEs de todo el catálogo
+LEO para reconstruir el efecto, y su hallazgo operativo central es el que más
+importa para este trabajo: \emph{el pronóstico falló en todos los horizontes}. El
+índice $a_p$, que alcanzó su valor máximo de 400 durante el evento, fue
+subestimado entre 100 y 300 unidades en todos los horizontes de pronóstico de
+cero a tres días. Los autores atribuyen el fallo a que los modelos de pronóstico
+de $a_p$ descansan fuertemente en un supuesto de persistencia, que funciona
+razonablemente en períodos tranquilos y se rompe justo cuando hace falta.
+Documentan además el efecto sobre un objeto concreto, cuya tasa de decaimiento
+pasó de unos 38\,m/día antes de la tormenta a 180\,m/día durante el evento, más
+de cuatro veces.
+
+Este segundo caso responde por anticipado la objeción más natural a H2: si el
+problema es que el clima espacial se predice mal, ¿no se resuelve con mejores
+pronósticos en vez de con mejores propagadores? La evidencia de
+\citeA{parker_2024_gannon} indica que, al menos con los modelos de pronóstico
+vigentes, el error del índice es grande incluso a un día. Un método que aprenda
+la respuesta del objeto a las condiciones observadas ataca un flanco distinto del
+que ataca un mejor pronóstico.
+
+Corresponde una aclaración sobre el uso de este caso: la tormenta Gannon es de
+mayo de 2024 y la ventana de datos de este trabajo comienza en noviembre de 2024,
+de modo que el evento queda fuera de la muestra por unos seis meses. Se lo cita
+como justificación física y como contexto del ciclo solar 25, nunca como evento
+contenido en los datos analizados.
+
+\section{Redes neuronales informadas por la física}
+\label{sec:pinns}
+
+\subsection{Formulación}
+
+\citeA{raissi_2019_pinn} formalizaron las PINNs como un marco de aprendizaje
+profundo para resolver problemas directos e inversos que involucran ecuaciones
+diferenciales no lineales. La idea central es sencilla de enunciar. Una red
+neuronal se usa como aproximador de la solución del problema; la diferenciación
+automática permite calcular las derivadas de la salida de la red respecto de sus
+entradas de forma exacta, sin discretizar; y con esas derivadas se evalúa el
+residuo de la ecuación diferencial en un conjunto de puntos del dominio. La
+función de pérdida combina entonces dos términos: el ajuste a los datos
+observados y la magnitud del residuo físico.
+
+Esquemáticamente, para una solución aproximada $\hat{u}_\theta$ parametrizada por
+los pesos $\theta$:
+
+\begin{equation}\label{eq:pinn_loss}
+	\mathcal{L}(\theta) = \mathcal{L}_{\text{datos}}(\theta) + \lambda \,
+	\mathcal{L}_{\text{física}}(\theta),
+\end{equation}
+
+donde $\mathcal{L}_{\text{datos}}$ mide el desajuste contra las observaciones
+disponibles, $\mathcal{L}_{\text{física}}$ mide la violación de la ecuación
+diferencial sobre los puntos de colocación, y $\lambda$ pondera uno contra otro.
+
+Tres propiedades de esta formulación son las que vuelven atractiva su aplicación
+al problema de este trabajo. Primero, los puntos de colocación no requieren dato
+observado: la física puede imponerse donde no hay TLEs, lo que es directamente
+pertinente ante un muestreo irregular con huecos. Segundo, la red no tiene que
+aprender la parte de la dinámica que ya está bien descripta, sino concentrarse en
+lo que la física simplificada no explica. Tercero, la solución resultante es
+continua y diferenciable en el tiempo, no una secuencia de puntos.
+
+\subsection{Herramientas}
+
+La implementación directa de una PINN en un marco de diferenciación automática es
+posible pero laboriosa, sobre todo si se quieren incorporar las técnicas de
+estabilización que la literatura fue acumulando. \citeA{lu_2021_deepxde}
+desarrollaron DeepXDE, una biblioteca que implementa el flujo completo
+--- definición del dominio, muestreo de puntos de colocación, construcción de la
+pérdida compuesta, restricciones duras y esquemas de ponderación adaptativa ---
+y que se adoptó en este trabajo por razones de reproducibilidad y de costo de
+implementación.
+
+\subsection{Las patologías: por qué las PINNs no son «redes con física y por lo
+tanto mejores»}
+\label{sec:patologias}
+
+La literatura crítica sobre el método es sustancial y,
+lo que es más relevante, converge sobre un mismo punto: el problema está en el
+balance entre los términos de la pérdida de la Ecuación~\ref{eq:pinn_loss}.
+
+\citeA{wang_2021_gradientes} diagnosticaron un modo de falla fundamental
+vinculado a la rigidez numérica del problema, que se manifiesta como gradientes
+retropropagados desbalanceados entre el término de datos y el término físico
+durante el entrenamiento. Cuando un término domina, el otro deja de recibir señal
+útil y la optimización se estanca. Proponen un algoritmo de recocido de la tasa
+de aprendizaje que usa estadísticas del gradiente para equilibrar los términos, y
+una arquitectura más resistente a esta patología.
+
+\citeA{wang_2022_ntk} extendieron el diagnóstico con herramientas teóricas.
+Analizan el núcleo tangente neuronal de una PINN y muestran que, en el límite de
+ancho infinito, converge a un núcleo determinista en la inicialización y se
+mantiene aproximadamente constante durante el entrenamiento. De ese análisis
+derivan \emph{por qué} las PINNs fallan --- las distintas componentes de la
+pérdida convergen a velocidades muy diferentes --- y proponen un esquema de
+ponderación adaptativa basado en los autovalores del núcleo.
+
+\citeA{krishnapriyan_2021_fallos} son los más severos, y su crítica es la más
+necesaria de citar. Demuestran que, si bien las metodologías PINN existentes
+aprenden buenos modelos para problemas relativamente triviales, pueden fallar
+fácilmente en aprender fenómenos físicos relevantes para problemas apenas un poco
+más complejos. Analizan operadores de convección, reacción y difusión, y aportan
+evidencia de que la regularización blanda de las PINNs --- es decir, el hecho de
+que la física entre como penalización y no como restricción estructural ---
+introduce dificultades de optimización que pueden volver el problema peor
+condicionado. El punto decisivo de su argumento es que estos fallos \emph{no} se
+deben a falta de capacidad expresiva de la red: el paisaje de la pérdida es duro
+de optimizar, no la función difícil de representar. Proponen dos remedios: una
+regularización curricular, donde el término físico arranca simple y se complejiza
+progresivamente, y un replanteo del problema como aprendizaje secuencia a
+secuencia en vez de predicción del espacio-tiempo completo de una vez.
+
+\citeA{mcclenny_2020_autoadaptativas} abordan la misma familia de problemas desde
+la ponderación por punto. Su propuesta hace que los pesos de adaptación sean
+enteramente entrenables y se apliquen individualmente a cada punto de
+entrenamiento, de modo que la red aprenda por sí sola qué regiones de la solución
+le resultan difíciles. El mecanismo funciona como una máscara de atención blanda
+multiplicativa, entrenada para minimizar las pérdidas y maximizar los pesos
+simultáneamente.
+
+\medskip
+
+La Tabla~\ref{tab:patologias} resume el mapa de este frente crítico.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|R{0.769}|R{1.091}|R{1.140}|}
+\hline
+\textbf{Trabajo} & \textbf{Patología diagnosticada} & \textbf{Mitigación propuesta} \\
+\hline
+\citeA{wang_2021_gradientes} & Gradientes retropropagados desbalanceados entre el término de datos y el de física, asociados a rigidez numérica & Recocido de la tasa de aprendizaje a partir de estadísticas del gradiente; arquitectura más resistente \\
+\hline
+\citeA{wang_2022_ntk} & Las componentes de la pérdida convergen a velocidades muy distintas, lo que el análisis del núcleo tangente neuronal explica & Ponderación adaptativa derivada de los autovalores del núcleo \\
+\hline
+\citeA{krishnapriyan_2021_fallos} & La regularización blanda vuelve el paisaje de la pérdida difícil de optimizar; el fallo no es de expresividad & Regularización curricular; replanteo como aprendizaje secuencia a secuencia \\
+\hline
+\citeA{mcclenny_2020_autoadaptativas} & Zonas de la solución que la red no ajusta y que una ponderación global no corrige & Pesos entrenables por punto, como máscara de atención blanda \\
+\hline
+\end{tabularx}
+\caption{Patologías de entrenamiento de las PINNs documentadas en la literatura y
+mitigaciones propuestas. Elaboración propia a partir de las fuentes citadas.}
+\label{tab:patologias}
+\end{table}
+
+Vale subrayar un rasgo común: las cuatro mitigaciones operan sobre el mismo lugar
+--- cómo se pesa el término físico frente al de datos, sea de forma global o
+punto a punto ---.
+
+\subsection{Qué implica esto para el diseño experimental}
+
+El hilo que une a estos cuatro trabajos es que el talón de Aquiles de una PINN es
+el balance entre el término de datos y el término de física, es decir, el
+hiperparámetro $\lambda$ de la Ecuación~\ref{eq:pinn_loss}. Esto tiene dos
+consecuencias concretas para este trabajo.
+
+La primera es que el estudio de ablación sobre $\lambda$ deja de ser una
+precaución genérica y pasa a ser una respuesta a literatura específica. Barrer
+$\lambda$ en un rango amplio no es prolijidad metodológica: es lo que la
+literatura indica que determina si el método funciona.
+
+La segunda es interpretativa. Si la PINN de este trabajo rinde mal, hay al menos
+dos explicaciones distinguibles: que el planteo physics-informed no aporte en
+este problema, o que el entrenamiento haya caído en una de las patologías
+documentadas. Reconocerlas por anticipado permite diseñar el experimento de forma
+que un resultado negativo sea interpretable en lugar de simplemente decepcionante.
+
+\section{Aprendizaje automático y PINNs en astrodinámica}
+\label{sec:astroml}
+
+\subsection{Panorama general}
+
+\citeA{caldas_2024_survey} ofrecen una revisión sistemática del campo, organizada
+en tres dominios: determinación orbital, predicción orbital y modelado de
+densidad atmosférica. Su encuadre del problema es el que se citó en la
+introducción --- errores del orden de los kilómetros a siete días con métodos
+físicos aproximados --- y atribuyen ese fallo a tres causas: incertidumbre sobre
+el estado inicial del objeto, errores de pronóstico de las condiciones
+ambientales como el arrastre atmosférico, y desconocimiento de características
+del objeto como su masa o su geometría. La taxonomía de esa revisión es la que
+estructura esta sección.
+
+Esa tripartición es útil también como criterio de deslinde. Los trabajos que
+siguen atacan causas distintas, y confundirlas lleva a comparar lo incomparable.
+
+\subsection{Corregir el propagador: SGP4 diferenciable}
+
+\citeA{acciarini_2025_dsgp4} reimplementaron SGP4 en PyTorch de forma
+diferenciable. El resultado, dSGP4, habilita tres cosas que el SGP4 clásico no
+permite: calcular gradientes de la salida respecto de las entradas y de los
+parámetros, propagar por lotes sobre acelerador gráfico, y --- lo más relevante
+acá --- acoplar redes neuronales dentro del propagador para refinar entradas,
+salidas y parámetros por descenso de gradiente. A ese esquema lo llaman
+ML-dSGP4, y reportan que supera tanto al SGP4 base como a esquemas híbridos
+previos.
+
+Este trabajo plantea una pregunta incómoda que conviene responder antes de que la
+formule un evaluador: si ya existe un SGP4 diferenciable acoplable a redes, ¿para
+qué una PINN desde cero? La respuesta defendible es que se trata de dos
+estrategias distintas frente al mismo problema. ML-dSGP4 \emph{corrige un
+propagador analítico}: aprende a ajustar entradas y salidas de una teoría cuya
+estructura se mantiene fija, incluido su modelo simplificado de arrastre. Una
+PINN \emph{impone el residuo de las ecuaciones de movimiento}: la dinámica entra
+como restricción sobre una solución libre, no como caja a corregir. Cuál de las
+dos conviene es una pregunta empírica, y depende de si el error que se busca
+capturar es una desviación respecto de la teoría o una física que la teoría no
+contiene. Este trabajo no la resuelve --- no incluye ML-dSGP4 en la comparativa
+--- pero sí declara la distinción.
+
+\subsection{Condicionar por el estado del medio: variables exógenas}
+\label{sec:exogenas}
+
+\citeA{caldas_2024_exogenas} abordan la predicción orbital en LEO incorporando
+variables exógenas al histórico de estados: además de la trayectoria pasada,
+alimentan el modelo con descriptores del entorno. Usan como verdad de referencia
+efemérides de precisión del ILRS sobre aproximadamente un año.
+
+Este es el antecedente más directo de la idea de que la predicción debe
+condicionarse por el estado del medio, que es lo que subyace a la estratificación
+por F10.7 de este trabajo. Pero la lectura del texto completo obliga a dos
+precisiones que, lejos de debilitar el planteo, delimitan mejor el nicho.
+
+La primera es que no usan F10.7. Su conjunto de descriptores de clima espacial
+proviene de la base de alta resolución OMNI e incluye ocho magnitudes
+relacionadas con el medio interplanetario, junto con velocidades, elementos
+keplerianos y equinocciales, densidad de masa total y funcionales del campo
+gravitatorio. La segunda es que no reportan error \emph{along-track}.
+
+Esto deja libre, precisamente, el cruce que este trabajo ocupa: estratificación
+por F10.7 con métricas en el marco solidario al satélite. Pero también obliga a
+justificar la elección de F10.7 en lugar de los descriptores OMNI, y la
+justificación honesta ya se dio en la Sección~\ref{sec:densidad}: F10.7 es la
+entrada estándar de los modelos de densidad operativos y un proxy diario simple y
+disponible, no necesariamente el descriptor más informativo.
+
+\subsection{PINNs para determinación orbital}
+
+\citeA{scorsoglio_2023_od} aplicaron el principio physics-informed a la
+determinación orbital. Es un antecedente legítimo, pero su encaje con este
+trabajo es más débil de lo que el título sugiere.
+
+Resuelven \emph{determinación} --- estimar el estado a partir de observaciones ---
+y no \emph{predicción} a horizonte futuro, que es un problema distinto: el primero
+es de ajuste, el segundo de extrapolación. Usan además máquinas de aprendizaje
+extremo, redes de una sola capa con pesos de entrada aleatorios, en lugar de
+redes profundas entrenadas por descenso de gradiente, de modo que las patologías
+de la Sección~\ref{sec:patologias} no se les aplican del mismo modo. Y su línea
+de trabajo apunta al entorno cislunar, donde el arrastre atmosférico
+sencillamente no existe como término.
+
+La consecuencia práctica es que este trabajo no puede apoyarse en
+\citeA{scorsoglio_2023_od} como referencia metodológica. Ese lugar lo ocupan
+otros dos antecedentes, que se tratan a continuación.
+
+\subsection{PINNs como corrector de lo que la física no modela}
+
+\citeA{varey_2024_pinn}, del MIT Lincoln Laboratory, aplicaron PINNs a la
+estimación de estado orbital en el contexto de conocimiento del dominio espacial.
+Su punto de partida es un diagnóstico preciso: los modelos físicos de alta
+calidad son excelentes estimando y propagando estados orbitales para satélites
+que no maniobran, pero hay varias clases de aceleraciones anómalas que no están
+bien modeladas. Los ejemplos que dan son satélites que modifican su órbita con
+propulsión eléctrica de bajo empuje, y fragmentos de basura espacial con una
+relación área-masa muy alta, sensibles a la presión de radiación solar más allá
+de lo que los modelos vigentes contemplan.
+
+El argumento con que justifican la arquitectura es exactamente el que este
+trabajo adopta: al combinar un modelo físico con una red profunda, el modelo de
+aprendizaje no necesita aprender la parte de la dinámica que la física ya
+explica, y puede dedicar su capacidad a resolver únicamente la dinámica no
+modelada. Ellos aprenden un perfil de aceleración anómala continuo y de baja
+amplitud.
+
+El encaje con este trabajo es de patrón conceptual, no de dominio: el residuo que
+la red aprende es, en \citeA{varey_2024_pinn}, propulsión y presión de radiación;
+acá es arrastre mal modelado bajo actividad solar variable. La cita sirve para
+sostener que la estrategia «la PINN aprende lo que la física simplificada no
+captura» ya está validada en astrodinámica operativa y en un contexto
+institucional exigente.
+
+\subsection{El antecedente más cercano}
+\label{sec:mahmud}
+
+\citeA{mahmud_2026_pinn} son, con diferencia, el trabajo que más se solapa con el
+planteo de esta memoria. Proponen una PINN con arquitectura recurrente de tipo
+LSTM como modelo base para predecir parámetros orbitales de satélites LEO
+\emph{usando exclusivamente TLEs públicos}, y la validan sobre órbitas
+cuasi-circulares de excentricidad casi nula. Sus casos de estudio son IRIDIUM 7 y
+ORBCOMM FM26. Reportan mejoras del 87\,\% en posición y del 70\,\% en velocidad
+para IRIDIUM 7, y del 50\,\% y 72\,\% respectivamente para ORBCOMM FM26; sobre el
+LSTM base sin término físico, mejoras del coeficiente de determinación del orden
+del 59,5\,\% en inclinación y del 59,1\,\% en anomalía media.
+
+El solapamiento es alto y explícito: PINN, solo TLEs, LEO cuasi-circular. La
+órbita de SAOCOM-1A, con excentricidad medida de $1{,}41\times10^{-4}$, cae de
+lleno en el régimen que ellos validan. Honestidad ante todo: la pregunta
+«¿puede una PINN predecir órbitas LEO a partir de TLEs?» está respondida, y este
+trabajo no puede presentarla como propia.
+
+Lo que queda abierto, y es donde este trabajo se ubica, es todo lo demás. El
+baseline de \citeA{mahmud_2026_pinn} es un LSTM puro, no el propagador que la
+industria efectivamente usa. No segmentan resultados por actividad solar. No
+reportan un control sin término físico que permita aislar la contribución de la
+física. Sus métricas son de posición y velocidad agregadas, no la descomposición
+en el marco solidario al satélite que permite interpretar físicamente el
+resultado. Y las mejoras porcentuales se reportan sobre dos satélites.
+
+% TODO: falta dato — la revisión no pudo obtener el texto completo de Mahmud et
+% al. (2026); el acceso al artículo está restringido. La afirmación de que no
+% reportan intervalos de confianza ni pruebas estadísticas proviene del
+% resumen y de las cifras publicadas, no de una lectura completa. Verificar
+% antes del depósito, o suavizar a «no se desprenden del resumen».
+
+Este trabajo se apoya en ese resultado y busca reforzarlo más que refutarlo: la
+posición honesta es presentar la parte coincidente como replicación, y reivindicar
+como aporte la evidencia estadística y la caracterización de las condiciones bajo
+las cuales la ventaja se sostiene.
+
+\section{Síntesis comparativa y ubicación del aporte}
+\label{sec:sintesis}
+
+\subsection{Comparación sistemática}
+
+La Tabla~\ref{tab:sintesis} resume los antecedentes directos según las
+dimensiones que importan para este trabajo. Se incluyeron solo los trabajos que
+abordan predicción o estimación orbital; los de densidad termosférica y los
+metodológicos sobre PINNs se dejaron fuera porque no son comparables en estas
+dimensiones.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|R{1.170}|R{1.068}|R{1.017}|R{0.966}|R{0.814}|R{0.966}|}
+\hline
+\textbf{Trabajo} & \textbf{Método} & \textbf{Comparación contra} & \textbf{Verdad de referencia} & \textbf{Segmenta por sol} & \textbf{Validación estadística} \\
+\hline
+\citeA{levit_2011_tle} & Mínimos cuadrados por lotes + propagador numérico & SGP4 & ILRS & No & No reportada \\
+\hline
+\citeA{oltrogge_2014_tle} & Caracteri\-zación paramétrica & --- (caracte\-riza a SGP4) & Propagador numérico & No (barre altitud e inclinación) & Estadística descriptiva \\
+\hline
+\citeA{caldas_2024_exogenas} & Aprendizaje automático con variables exógenas OMNI & Modelo base propio & ILRS & No & No reportada \\
+\hline
+\citeA{acciarini_2025_dsgp4} & SGP4 diferenciable + redes acopladas & SGP4 e híbridos & Propagación de alta precisión & No & No reportada \\
+\hline
+\citeA{varey_2024_pinn} & PINN sobre residuo de aceleración & Modelos físicos & Simulación & No & No reportada \\
+\hline
+\citeA{mahmud_2026_pinn} & PINN con base LSTM, solo TLEs & LSTM puro & TLEs posteriores & No & No reportada \\
+\hline
+\textbf{Este trabajo} & \textbf{PINN, solo TLEs} & \textbf{SGP4, ajuste por lotes y MLP} & \textbf{Derivada, ver Cap.~\ref{cap:desarrollo}} & \textbf{Sí (F10.7)} & \textbf{Wilcoxon, \emph{bootstrap}, Bonferroni} \\
+\hline
+\end{tabularx}
+\caption{Síntesis comparativa de los antecedentes directos. Elaboración propia a
+partir de las fuentes citadas.}
+\label{tab:sintesis}
+\end{table}
+
+\subsection{Los huecos que el trabajo ocupa}
+
+De la tabla se desprenden cuatro observaciones, que son las que definen el
+aporte.
+
+\textbf{Ningún trabajo revisado estratifica por actividad solar.} Es llamativo,
+porque la actividad solar gobierna la incertidumbre dominante del régimen LEO
+(Sección~\ref{sec:densidad}). Los resultados publicados son, en consecuencia,
+promedios sobre condiciones heterogéneas, y un promedio puede ocultar que un
+método gana holgadamente en un régimen y pierde en otro. Este es el eje
+diferencial del trabajo.
+
+\textbf{La validación estadística está mayormente ausente.} Las mejoras se
+reportan como porcentajes puntuales, sin intervalos de confianza ni pruebas de
+hipótesis, y a veces sobre un puñado de objetos. Incorporar un protocolo
+estadístico explícito no es un refinamiento cosmético: es lo que permite
+distinguir una ventaja real de una fluctuación de muestreo.
+
+\textbf{La elección de métricas dificulta la interpretación física.} Reportar
+error de posición agregado impide saber si la mejora vino de corregir el período
+orbital --- que es lo que el arrastre afecta --- o de otra cosa. La
+descomposición en direcciones radial, \emph{along-track} y \emph{cross-track} es
+lo que usa la industria de conocimiento del dominio espacial y es lo que vuelve
+el resultado diagnosticable.
+
+\textbf{La comparación se hace contra referencias heterogéneas.} Algunos trabajos
+comparan contra SGP4, otros contra su propio modelo base. Este trabajo compara
+contra ambos extremos: SGP4 como referencia industrial y el método de
+\citeA{levit_2011_tle} como estado del arte no basado en aprendizaje automático,
+más un MLP sin física como control.
+
+\subsection{Un eje adicional: la cadencia de reentrenamiento}
+
+Hay una pregunta que ninguno de los trabajos revisados aborda y que surge
+naturalmente de plantear la predicción orbital como un problema de aprendizaje:
+\emph{cada cuánto hay que reentrenar el modelo}. Un propagador analítico no se
+reentrena; un modelo aprendido sí, y la frecuencia con que necesite hacerlo es
+parte de su costo operativo real.
+
+Esta memoria incorpora esa pregunta como cuarto componente del aporte y la
+responde empíricamente cruzando la frecuencia de llegada de TLEs con el régimen
+solar. Las mediciones correspondientes se presentan en el
+Capítulo~\ref{cap:desarrollo}.
+
+\subsection{Límites de esta revisión}
+
+Corresponde declarar dónde la revisión quedó incompleta.
+
+\textbf{Modelos de densidad.} No se ficharon los artículos primarios de
+NRLMSISE-00, JB2008 ni las variantes del \emph{Drag Temperature Model}. La
+Sección~\ref{sec:densidad} los trata, en consecuencia, a través de quien los
+evalúa \cite{acciarini_2024_densidad}, lo que es aceptable para situar el orden
+de magnitud del error pero no para describir su formulación.
+
+\textbf{La afirmación sobre el arrastre como fuente dominante de incertidumbre
+por debajo de los 1.000\,km} se toma de \citeA{acciarini_2024_densidad}, quienes
+a su vez la atribuyen a un trabajo previo que no se pudo consultar. Es una cita
+de segunda mano y se la declara como tal.
+
+\textbf{Texto completo de \citeA{mahmud_2026_pinn}.} Al ser el antecedente más
+cercano, es el que más convendría haber leído íntegramente. El acceso restringido
+lo impidió, y las afirmaciones sobre qué no reporta ese trabajo descansan sobre
+su resumen y sus resultados publicados.
+
+\textbf{Arquitecturas alternativas.} Se detectaron trabajos sobre operadores
+neuronales profundos condicionados por la física y sobre ecuaciones diferenciales
+neuronales informadas por la física aplicadas a propagación orbital, que no se
+pudieron obtener y por lo tanto no se citan. Son candidatos naturales de trabajo
+futuro.
+
+\textbf{Preprints sin revisión por pares.} Se localizó al menos un trabajo
+metodológicamente muy cercano --- una comparación empírica de SGP4 contra
+propagación de alta fidelidad usando como verdad las efemérides del operador de
+una megaconstelación --- pero se trata de un preprint sin revisión por pares y de
+autor sin afiliación institucional. Se lo leyó como insumo de diseño experimental
+y se decidió no citarlo como evidencia.
+\chapter{Identificación de Requisitos}
+\label{cap:requisitos}
+
+\chapter{Objetivos}
+\label{cap:objetivos}
+
+\chapter{Desarrollo del trabajo}
+\label{cap:desarrollo}
+
+\chapter{Conclusiones y Trabajo Futuro}
+\label{cap:conclusiones}
+
+En la Ecuación \eqref{eq:eq1secCTF}
+
+
+\begin{equation}\label{eq:eq1secCTF}
+M=\begin{pmatrix}
+	m_{11}&m_{12}\\
+	m_{21}&m_{22}
+\end{pmatrix}
+\end{equation}
+
+En la siguiente Tabla \ref{tab:tab1secCTF}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|c|c|}
+	\hline
+	1 & 2 \\
+	\hline
+	22 & 11 \\
+	\hline
+\end{tabular}
+\caption{Tabla 1}
+\label{tab:tab1secCTF}
+\end{table}
+
+En la siguiente Figura \ref{fig:fig1secCTF}
+
+\begin{figure}[h]
+\includegraphics[width= 0.8\textwidth]{logo_unir}
+\caption{Logo Unir}
+\label{fig:fig1secCTF}
+\end{figure}
+
+% TODO: capítulos 3 a 6 pendientes de redacción.
+
+
+%\begin{thebibliography}{a}
+%\bibitem{etiqueta} \textsc{Autores},
+%\textit{nombre referencia.}
+%Información addicional
+%\end{thebibliography}
+\bibliographystyle{apacite}
+\bibliography{bibliografia}
+
+\appendix
+\chapter{Apendices}
+
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

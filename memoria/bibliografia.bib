@@ -1,0 +1,204 @@
+% ---------------------------------------------------------------------------
+% bibliografia.bib — TFM «PINNs frente a SGP4 para predicción orbital de
+% SAOCOM-1A bajo actividad solar variable»
+%
+% Procedencia de los metadatos:
+%   - Entradas con DOI: obtenidas por content negotiation contra el registro
+%     del editor (`curl -H "Accept: application/x-bibtex" https://doi.org/<DOI>`).
+%     No reconstruidas de memoria.
+%   - Entradas sin DOI (preprints y actas): transcriptas de la portada del PDF
+%     archivado en `memoria/fuentes/`.
+%
+% Convención de claves: apellido_año_palabraclave.
+% ---------------------------------------------------------------------------
+
+
+% === Eje 1 — Propagación orbital clásica: SGP4 y sus límites ===============
+
+@inproceedings{vallado_2006_sgp4,
+	title     = {Revisiting {Spacetrack} {Report} \#3},
+	author    = {Vallado, David and Crawford, Paul and Hujsak, Richard and Kelso, T. S.},
+	booktitle = {AIAA/AAS Astrodynamics Specialist Conference and Exhibit},
+	publisher = {American Institute of Aeronautics and Astronautics},
+	address   = {Keystone, Colorado},
+	year      = {2006},
+	month     = {8},
+	doi       = {10.2514/6.2006-6753},
+	note      = {AIAA 2006-6753}
+}
+
+@inproceedings{oltrogge_2014_tle,
+	title     = {Parametric Characterization of {SGP4} Theory and {TLE} Positional Accuracy},
+	author    = {Oltrogge, Daniel L. and Ramrath, Jens},
+	booktitle = {Advanced Maui Optical and Space Surveillance Technologies Conference (AMOS)},
+	address   = {Maui, Hawaii},
+	year      = {2014},
+	note      = {Paper 3317135}
+}
+
+@article{levit_2011_tle,
+	title   = {Improved orbit predictions using two-line elements},
+	author  = {Levit, Creon and Marshall, William},
+	journal = {Advances in Space Research},
+	volume  = {47},
+	number  = {7},
+	pages   = {1107--1115},
+	year    = {2011},
+	issn    = {0273-1177},
+	doi     = {10.1016/j.asr.2010.10.017}
+}
+
+@article{acciarini_2025_dsgp4,
+	title   = {Closing the gap between {SGP4} and high-precision propagation via differentiable programming},
+	author  = {Acciarini, Giacomo and Baydin, At{\i}l{\i}m G{\"u}ne{\c{s}} and Izzo, Dario},
+	journal = {Acta Astronautica},
+	volume  = {226},
+	pages   = {694--701},
+	year    = {2025},
+	issn    = {0094-5765},
+	doi     = {10.1016/j.actaastro.2024.10.063}
+}
+
+@article{caldas_2024_survey,
+	title   = {Machine learning in orbit estimation: A survey},
+	author  = {Caldas, Francisco and Soares, Cl{\'a}udia},
+	journal = {Acta Astronautica},
+	volume  = {220},
+	pages   = {97--107},
+	year    = {2024},
+	issn    = {0094-5765},
+	doi     = {10.1016/j.actaastro.2024.03.072}
+}
+
+@inproceedings{caldas_2024_exogenas,
+	title     = {Precise and Efficient Orbit Prediction in {LEO} with Machine Learning using Exogenous Variables},
+	author    = {Caldas, Francisco and Soares, Cl{\'a}udia},
+	booktitle = {2024 IEEE Congress on Evolutionary Computation (CEC)},
+	publisher = {IEEE},
+	pages     = {1--8},
+	year      = {2024},
+	doi       = {10.1109/CEC60901.2024.10611996}
+}
+
+
+% === Eje 2 — Densidad termosférica y actividad solar =======================
+
+@article{parker_2024_gannon,
+	title   = {Satellite Drag Analysis During the May 2024 {Gannon} Geomagnetic Storm},
+	author  = {Parker, William E. and Linares, Richard},
+	journal = {Journal of Spacecraft and Rockets},
+	volume  = {61},
+	number  = {5},
+	pages   = {1412--1416},
+	year    = {2024},
+	issn    = {1533-6794},
+	doi     = {10.2514/1.A36164}
+}
+
+@article{acciarini_2024_densidad,
+	title   = {Improving Thermospheric Density Predictions in Low-{Earth} Orbit With Machine Learning},
+	author  = {Acciarini, Giacomo and Brown, Edward and Berger, Tom and Guhathakurta, Madhulika and Parr, James and Bridges, Christopher and Baydin, At{\i}l{\i}m G{\"u}ne{\c{s}}},
+	journal = {Space Weather},
+	volume  = {22},
+	number  = {2},
+	year    = {2024},
+	issn    = {1542-7390},
+	doi     = {10.1029/2023SW003652}
+}
+
+
+% === Eje 3 — PINNs como método ============================================
+
+@article{raissi_2019_pinn,
+	title   = {Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations},
+	author  = {Raissi, Maziar and Perdikaris, Paris and Karniadakis, George Em},
+	journal = {Journal of Computational Physics},
+	volume  = {378},
+	pages   = {686--707},
+	year    = {2019},
+	issn    = {0021-9991},
+	doi     = {10.1016/j.jcp.2018.10.045}
+}
+
+@article{wang_2022_ntk,
+	title   = {When and why {PINNs} fail to train: A neural tangent kernel perspective},
+	author  = {Wang, Sifan and Yu, Xinling and Perdikaris, Paris},
+	journal = {Journal of Computational Physics},
+	volume  = {449},
+	pages   = {110768},
+	year    = {2022},
+	issn    = {0021-9991},
+	doi     = {10.1016/j.jcp.2021.110768}
+}
+
+@misc{wang_2021_gradientes,
+	title        = {Understanding and mitigating gradient pathologies in physics-informed neural networks},
+	author       = {Wang, Sifan and Teng, Yujun and Perdikaris, Paris},
+	year         = {2020},
+	howpublished = {arXiv:2001.04536 [cs.LG]},
+	note         = {Preprint}
+}
+
+@inproceedings{krishnapriyan_2021_fallos,
+	title     = {Characterizing possible failure modes in physics-informed neural networks},
+	author    = {Krishnapriyan, Aditi S. and Gholami, Amir and Zhe, Shandian and Kirby, Robert M. and Mahoney, Michael W.},
+	booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS 2021)},
+	year      = {2021},
+	note      = {arXiv:2109.01050}
+}
+
+@misc{mcclenny_2020_autoadaptativas,
+	title        = {Self-Adaptive Physics-Informed Neural Networks using a Soft Attention Mechanism},
+	author       = {McClenny, Levi D. and Braga-Neto, Ulisses},
+	year         = {2020},
+	howpublished = {arXiv:2009.04544 [cs.LG]},
+	note         = {Preprint}
+}
+
+@article{lu_2021_deepxde,
+	title   = {{DeepXDE}: A Deep Learning Library for Solving Differential Equations},
+	author  = {Lu, Lu and Meng, Xuhui and Mao, Zhiping and Karniadakis, George Em},
+	journal = {SIAM Review},
+	volume  = {63},
+	number  = {1},
+	pages   = {208--228},
+	year    = {2021},
+	issn    = {1095-7200},
+	doi     = {10.1137/19M1274067}
+}
+
+
+% === Eje 4 — PINNs y ML aplicados a astrodinámica ==========================
+
+@article{mahmud_2026_pinn,
+	title   = {Physics-informed neural network for predicting orbital parameters of {Low} {Earth} {Orbit} satellites using two line element dataset},
+	author  = {Mahmud, Md Sahat and Jiang, Yiping and Liu, Ruirui and Zhou, Zihong and Xu, Bing},
+	journal = {Advances in Space Research},
+	volume  = {77},
+	number  = {11},
+	pages   = {11110--11128},
+	year    = {2026},
+	issn    = {0273-1177},
+	doi     = {10.1016/j.asr.2026.01.017}
+}
+
+@inproceedings{varey_2024_pinn,
+	title     = {Physics-Informed Neural Networks for Satellite State Estimation},
+	author    = {Varey, Jacob and Ruprecht, Jessica D. and Tierney, Michael and Sullenberger, Ryan},
+	booktitle = {2024 IEEE Aerospace Conference},
+	publisher = {IEEE},
+	year      = {2024},
+	note      = {arXiv:2403.19736}
+}
+
+@article{scorsoglio_2023_od,
+	title   = {A Physic-Informed Neural Network Approach to Orbit Determination},
+	author  = {Scorsoglio, Andrea and Ghilardi, Luca and Furfaro, Roberto},
+	journal = {The Journal of the Astronautical Sciences},
+	volume  = {70},
+	number  = {4},
+	year    = {2023},
+	issn    = {2195-0571},
+	doi     = {10.1007/s40295-023-00392-w},
+	note    = {Art\'iculo 25}
+}
