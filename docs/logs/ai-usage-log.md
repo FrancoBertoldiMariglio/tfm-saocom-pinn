@@ -89,3 +89,49 @@
 - Arrancar `notebooks/02-baseline-sgp4.ipynb`.
 
 ---
+
+## 2026-09-15 — Sesión 3: Estado del arte, reposicionamiento del aporte y baseline numérico C-fair
+
+**Asistente:** Claude Opus 5, ventana de 1 M (Claude Code CLI). Dos subagentes delegados: uno para los capítulos 1-2 de la memoria, otro para los módulos base de C-fair.
+
+**Propósito de la sesión:**
+- Levantar la infraestructura de redacción de la memoria (plantilla LaTeX de UNIR) y documentar el ciclo de trabajo.
+- Construir el estado del arte con fuentes verificadas y redactar los capítulos 1 y 2.
+- Resolver el ítem bloqueante de detección de maniobras y decidir la verdad de referencia externa.
+- Implementar los cimientos del baseline numérico C-fair.
+
+**Archivos creados/modificados:**
+- `CLAUDE.md` (+373 líneas: §10 uso de IA, §17 ciclo de redacción, §18 reposicionamiento, y actualización de §1, §2, §6, §14).
+- `memoria/memoria.tex`, `memoria/bibliografia.bib` (17 entradas), `memoria/glosario.md` (~90 términos), `memoria/estado-del-arte-fichas.md`.
+- `src/tfm/physics/constantes.py`, `src/tfm/physics/propagador.py`, `src/tfm/data/pseudo_obs.py`.
+- `tests/test_propagador.py`, `tests/test_pseudo_obs.py`, `tests/conftest.py` (11 tests).
+- `scripts/detectar_maniobras.py` (nuevo); `scripts/download_tles_spacetrack.py` y `scripts/download_spaceweather.py` (ventana configurable por CLI).
+- `docs/task-tracker.md`, `docs/plan-baseline-numerico.md`, `docs/hallazgo-maniobras.md`, `docs/logs/bitacora.md`.
+- `.claude/skills/bitacora-tfm/SKILL.md` (skill de cierre de sesión).
+
+**Aporte concreto de la IA:**
+- **Búsqueda y verificación bibliográfica**: 10 fuentes con metadato contrastado contra Crossref en la ronda 1 y 11 PDFs de acceso abierto obtenidos y leídos en la ronda 2. 12 de las 17 entradas `.bib` se obtuvieron por negociación de contenido con el DOI, no tipeadas a mano.
+- **Detectó tres trabajos que solapaban con el planteo original** del TFM (Mahmud 2026, Levit y Marshall 2011, Acciarini 2025) y redactó el reposicionamiento del aporte sobre esa base. También detectó que el título publicado de Scorsoglio dice «Physic-Informed» sin «s».
+- **Redacción de los capítulos 1 y 2** (subagente, revisado después): 27 páginas, PDF de 42 compilando con 0 referencias rotas y 5 huecos declarados explícitamente con `% TODO` en lugar de rellenados.
+- **Análisis cuantitativo sobre los datos del proyecto**: detección de 193 maniobras con validación de balance que cierra exacto (+2.023 m); correlación r = +0,974 entre cadencia de maniobras y ciclo solar; autocorrelación de F10.7 (decorrelación 8-10 días, repunte a 27 por rotación solar); medición de que la cadencia de TLEs no depende del régimen solar.
+- **Evaluación empírica de dos candidatos a verdad de referencia**: descartó ALOS-4 midiendo su cobertura SLR real (2 estaciones, ~20 pases en 21 meses) y verificó `AUX_POEORB` de Sentinel-1A contra el servicio real antes de recomendarlo.
+- **Implementación y verificación de código**: J2 derivado del C̄20 de EGM96 en vez de escrito de memoria; propagador validado contra leyes de conservación (energía a 4,2e-10) y contra teoría J2 (precesión nodal +0,9958 °/día).
+- **Cuantificó el costo de un bug silencioso**: omitir la conversión TEME→GCRS produce 41,7 km de error posicional conservando la norma del vector. Dejó test de regresión.
+- **Autocorrección documentada**: dijo «cientos de metros» donde la medición dio 41,7 km; propuso ALOS-4 y la evidencia después no lo sostuvo; caracterizó mal el bootstrap por bloques; y atribuyó a Oltrogge un coautor equivocado (Ramrath, no Alfano). Los cuatro errores quedaron asentados en `docs/task-tracker.md`, no borrados.
+
+**Aporte del autor (Franco):**
+- **Todas las decisiones de alcance, hipótesis y diseño experimental**: adoptar C-fair, el stack scipy + astropy, ampliar la ventana de datos (opción E), mantener H3 reencuadrada, y aceptar el reposicionamiento del aporte.
+- Habilitación del criterio de uso de IA para redacción (§10), con la alucinación como única línea roja.
+- Revisión y validación de la salida de los dos subagentes antes de darla por buena.
+- Decisión de dejar abiertas —y no cerrar de apuro— el umbral del 15 % de H2, el protocolo estadístico de §5, las tres decisiones terminológicas del glosario y la elección RIC/RSW.
+- Criterio de organización documental: mover bitácora y log de IA bajo `docs/logs/`, con los artefactos de sesión en subdirectorio fechado.
+
+**Pendiente para sesiones siguientes:**
+- Propagar la ventana ampliada (2.899 días) a `CLAUDE.md` §16 y al capítulo 2: hay números de la ventana de 539 días en documentos que ya se leen como definitivos.
+- Cerrar el protocolo estadístico de §5 antes de implementar más: hipótesis primaria preregistrada, número de bins solares y análisis de potencia.
+- Conseguir el texto completo de Mahmud et al. (2026).
+- Declarar el sesgo de selección de ventanas limpias (10,8 % vs 5,5 % según actividad solar) y hacer el análisis de sensibilidad.
+- Continuar C-fair: jacobiano por diferencias finitas y corrección diferencial por mínimos cuadrados.
+- Cerrar las verificaciones de §3.5 del tracker (parámetros de atmósfera contra Vallado, sensibilidad del umbral de maniobras, máximo de F10.7 contra NOAA/SWPC) antes de que entren en la memoria.
+
+---
