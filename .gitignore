@@ -44,6 +44,15 @@ Thumbs.db
 # Weights & Biases
 wandb/
 
-# Documentos institucionales de UNIR (copyright UNIR, no redistribuir)
+# Documentos institucionales de UNIR (copyright UNIR, no redistribuir).
+# El repo es publico: no se redistribuye material de la universidad.
+# La plantilla LaTeX oficial queda fuera; en memoria/ viven las copias de
+# trabajo del .sty y el logo, que son las minimas para que el documento compile.
 docs/guia.pdf
 docs/reglamento_trabajos_fin_grado_master.pdf
+programacion.pdf
+Plantilla LATEX TFE TFM UNIR/
+
+# PDFs de papers con copyright (Elsevier, AIAA, Springer, IEEE).
+# Quedan locales para trabajar; al repo solo van las fichas y el .bib.
+memoria/fuentes/*.pdf
