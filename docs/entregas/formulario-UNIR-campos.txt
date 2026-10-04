@@ -1,0 +1,152 @@
+================================================================================
+FORMULARIO UNIR - TFM
+Campos para copiar y pegar
+Autor: Franco Bertoldi Mariglio
+Programa: Máster Universitario en Inteligencia Artificial
+Generado: 2026-05-18
+================================================================================
+
+
+
+================================================================================
+CAMPO 1: TIPO DE TRABAJO
+================================================================================
+
+Tipo 3. Comparativa de soluciones
+
+(Marcar con X la opción "Tipo 3. Comparativa de soluciones")
+
+
+
+================================================================================
+CAMPO 2: LÍNEA / LÍNEAS DE TRABAJO
+================================================================================
+
+Línea 3 (Aprendizaje automático) y Línea 4 (Aprendizaje profundo).
+
+El trabajo combina ambas: el control experimental es una red neuronal multicapa
+(MLP) clásica de aprendizaje automático supervisado, mientras que la técnica
+focal —Physics-Informed Neural Networks— es una arquitectura de aprendizaje
+profundo con función de pérdida híbrida.
+
+
+
+================================================================================
+CAMPO 3: TÍTULO PROVISIONAL
+================================================================================
+
+PINNs frente a SGP4 para predicción orbital de SAOCOM-1A bajo actividad solar variable
+
+(13 palabras, dentro del rango 12-15 exigido por la Guía UNIR para el título.)
+
+
+
+================================================================================
+CAMPO 4: DESCRIPCIÓN Y JUSTIFICACIÓN DEL TRABAJO A DESARROLLAR
+================================================================================
+
+La predicción precisa de la órbita de un satélite a partir de su estado actual
+—propagación orbital— es un problema operacional crítico que sustenta la
+planificación de adquisición de imágenes, la evasión de colisiones y la
+mantención de órbita. Para satélites en órbita baja terrestre, el método
+estándar de la industria es el propagador analítico SGP4, desarrollado por la
+US Air Force en los años 70 y refinado durante décadas, que toma como entrada
+Two-Line Element sets (TLEs) públicos y produce predicciones de posición y
+velocidad.
+
+SGP4 funciona bien en condiciones nominales pero presenta una limitación
+documentada: su modelo de drag atmosférico es simplificado y pierde precisión
+cuando la atmósfera superior se altera por actividad solar elevada (alto flujo
+F10.7, eyecciones de masa coronal). Trabajos recientes han propuesto
+Physics-Informed Neural Networks (PINNs) como alternativa híbrida que combina
+información física del problema con la capacidad de aprendizaje de redes
+neuronales (Scorsoglio et al., 2023; Varey et al., 2024), pero ningún estudio
+aplicado al catálogo argentino se conoce a mayo de 2026.
+
+El trabajo propone implementar y evaluar empíricamente una PINN para
+predicción orbital de SAOCOM-1A —satélite SAR operado por CONAE y construido
+por INVAP, en órbita heliosíncrona a 622 km de altitud— y compararla
+cuantitativamente contra dos baselines: SGP4 estándar (referencia industrial)
+y un MLP sin término físico (control experimental que aísla la contribución
+del componente físico). La novedad reside en la combinación de tres elementos
+no encontrados en conjunto en la literatura: aplicación a SAOCOM-1A,
+segmentación experimental explícita por nivel de actividad solar usando F10.7,
+y comparación triple PINN-SGP4-MLP que permite atribuir mejoras al componente
+físico antes que a capacidad expresiva.
+
+
+
+================================================================================
+CAMPO 5: OBJETIVOS E IMPACTO QUE SE ESPERA CONSEGUIR
+================================================================================
+
+Objetivo general.
+Determinar empíricamente, mediante un protocolo experimental con respaldo
+estadístico, en qué condiciones de actividad solar las Physics-Informed Neural
+Networks aportan ventaja medible sobre SGP4 para predicción orbital de
+SAOCOM-1A en horizontes de 1, 3 y 7 días.
+
+Objetivos específicos.
+
+1. Reproducir como baseline el rendimiento de SGP4 sobre dieciocho meses de
+   TLEs históricos públicos de SAOCOM-1A, caracterizando su error según las
+   componentes along-track, cross-track y radial del marco RIC.
+
+2. Implementar un MLP de control sin término físico, entrenado con los mismos
+   datos, para aislar la contribución del componente físico de la PINN.
+
+3. Implementar una PINN con pérdida combinada de datos y residuo de las
+   ecuaciones de movimiento perturbadas por J2 y drag exponencial.
+
+4. Evaluar las tres soluciones bajo idéntico protocolo, estratificando los
+   resultados por nivel de actividad solar (F10.7 menor a 120, 120-150 y
+   mayor a 150 sfu), con 30 repeticiones por escenario y test estadístico
+   de Wilcoxon pareado para significancia.
+
+5. Conducir estudios de ablación sobre el peso del término físico, el volumen
+   de datos y el horizonte de predicción.
+
+Impacto esperado.
+El trabajo aporta evidencia cuantitativa, reproducible y publicable —cualquiera
+sea el resultado— sobre la viabilidad de PINNs como complemento de SGP4 en
+operación de satélites LEO bajo perturbaciones solares. Como TFM Tipo 3 valida
+o refuta hipótesis falsables claramente formuladas; un resultado positivo abre
+línea de investigación aplicada al ecosistema espacial argentino, y un
+resultado negativo o parcial constituye igualmente un hallazgo académico
+documentado. Todo el código, los datos públicos y los protocolos quedan
+disponibles en repositorio abierto para reproducibilidad por terceros.
+
+
+
+================================================================================
+CAMPO 6: METODOLOGÍA, TECNOLOGÍAS O TÉCNICAS PREVISTAS
+================================================================================
+
+Metodología.
+
+Estudio experimental comparativo cuantitativo sobre datos reales. Los tres modelos (SGP4, MLP, PINN) se evalúan bajo idéntico protocolo: predicción de posición orbital en horizontes de 1, 3 y 7 días, con métricas de error en componentes along-track, cross-track y radial del marco RIC (estándar de la industria de space situational awareness). Se ejecutan 30 ventanas temporales
+independientes por escenario, con cálculo de intervalos de confianza al 95% por bootstrap y test de Wilcoxon pareado con corrección de Bonferroni para significancia entre métodos. Los resultados se reportan estratificados por nivel de actividad solar usando el índice F10.7 con umbrales 120 y 150 sfu. Se realizan estudios de ablación sobre el peso del término físico de la PINN, el volumen de datos de entrenamiento y el horizonte de predicción.
+
+Datos.
+
+Todos públicos y gratuitos: TLEs históricos de SAOCOM-1A desde Space-Track (registro gratuito; ventana de 18 meses, 2024-11 a 2026-05, con 2244 elsets ya descargados), índices F10.7 y Ap de CelesTrak SpaceWeather, coeficientes gravitatorios EGM96 de NASA GSFC.
+
+Stack tecnológico.
+
+Python 3.11 como lenguaje base, PyTorch para deep learning, DeepXDE como
+librería de PINNs, librería oficial sgp4 de Vallado para el baseline industrial, SciPy para tests estadísticos, matplotlib y plotly para visualización analítica y geométrica (3D Tierra + órbita). Reproducibilidad gestionada con Git, DVC para datasets, Weights and Biases para tracking de experimentos e Hydra para configuración.
+
+
+================================================================================
+ALTERNATIVAS / VARIANTES
+================================================================================
+
+Título alternativo (11 palabras, si UNIR rechaza el de 13):
+   PINNs y SGP4 para propagación orbital de SAOCOM-1A bajo actividad solar
+
+Si algún campo excede el límite de caracteres del formulario, pedir versión
+corta al asistente y se entrega manteniendo los puntos clave.
+
+================================================================================
+FIN
+================================================================================

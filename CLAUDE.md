@@ -9,7 +9,7 @@
 **Nombre:** `tfm-saocom-pinn`
 **Autor:** Franco Bertoldi Mariglio
 **Programa:** Máster Universitario en Inteligencia Artificial — Universidad Internacional de La Rioja (UNIR)
-**Tipo de trabajo (Guía UNIR §3.2):** Tipo 3 — Comparativa de soluciones
+**Tipo de trabajo:** **Comparativa de soluciones.** La tipología es lo que vale; el número difiere según el documento (la Guía §3.2 la numera como Tipo 3, la programación semanal como Tipo 4). Al citar la tipología en la memoria, escribir «comparativa de soluciones» sin número.
 **Líneas de trabajo (Guía UNIR §3.3):** Línea 3 (Aprendizaje automático) y Línea 4 (Aprendizaje profundo)
 **Modalidad:** Individual
 
@@ -20,11 +20,12 @@
 
 ## 2. Pregunta de investigación y caso de estudio
 
-El proyecto compara empíricamente tres soluciones para predecir la órbita futura del satélite argentino **SAOCOM-1A** (NORAD ID 43641, CONAE/INVAP) a partir de datos públicos de catálogo:
+El proyecto compara empíricamente **cuatro** soluciones para predecir la órbita futura del satélite argentino **SAOCOM-1A** (NORAD ID 43641, CONAE/INVAP) a partir de datos públicos de catálogo:
 
-1. **SGP4** — propagador analítico estándar de la industria (baseline).
-2. **MLP puro** — red neuronal multicapa sin componente físico (control experimental).
-3. **PINN** — red con pérdida que combina datos y residuo de las ecuaciones de movimiento perturbadas por J2 + drag exponencial (técnica focal).
+1. **SGP4** — propagador analítico estándar de la industria (baseline). Se evalúa además su variante diferenciable **dSGP4** para comparar costo sobre el mismo hardware; en precisión debe ser equivalente al SGP4 de referencia *(verificar)*.
+2. **Ajuste por lotes + propagador numérico** — método clásico al estilo Levit y Marshall (2011): mínimos cuadrados sobre TLEs como pseudo-observaciones y propagación numérica hacia adelante. **Baseline fuerte, incorporado el 2026-09-15** (ver §18.7). Es el estado del arte no-ML y el que realmente hay que superar.
+3. **MLP puro** — red neuronal multicapa sin componente físico (control experimental).
+4. **PINN** — red con pérdida que combina datos y residuo de las ecuaciones de movimiento perturbadas por J2 + drag exponencial (técnica focal).
 
 La predicción se evalúa en horizontes de 1, 3 y 7 días, con segmentación explícita por nivel de actividad solar usando el índice F10.7.
 
@@ -35,6 +36,11 @@ La predicción se evalúa en horizontes de 1, 3 y 7 días, con segmentación exp
 - **H2 (apuesta del trabajo):** En ventanas de alta actividad solar (F10.7 > 150 sfu), la PINN reduce el error along-track medio en al menos un 15% respecto a SGP4 con significancia p < 0,05 (Wilcoxon pareado).
 
 - **H3 (control):** El MLP sin término físico tiene desempeño inferior tanto a SGP4 como a la PINN en todas las condiciones, validando que cualquier ventaja de la PINN proviene del componente físico, no de la capacidad expresiva de la red.
+
+> **⚠️ Actualización 2026-09-15 — leer §18 antes de usar esta sección.** El estado del arte
+> encontró trabajos publicados que solapan con el planteo original y que obligan a reformular
+> el aporte. Las tres hipótesis siguen siendo el marco, pero **el umbral del 15% de H2 está en
+> revisión**. Ver §18.
 
 ### Por qué estas hipótesis están bien planteadas
 
@@ -76,6 +82,12 @@ Verificados al momento de iniciar el proyecto vía CelesTrak y fuentes públicas
 
 ### Volumetría esperada
 
+> **Actualizado 2026-09-15 (opción E).** La ventana ya **no** es de 18 meses: se descarga la
+> **vida completa** de SAOCOM-1A (2018-10-08 en adelante), **10.313 elsets únicos en 2.899 días**,
+> 15,3 MB. El recorte a 18 meses era una decisión de alcance que dejaba el bin de actividad solar
+> baja con 5 ventanas limpias a 7 días de horizonte; con la vida completa son 155. Clima espacial:
+> `SW-All.csv` (desde 1957) en vez de `SW-Last5Years.csv`. Ver `docs/hallazgo-maniobras.md` §8.
+
 - TLEs históricos de 18 meses: 300-500 elsets, < 1 MB.
 - Propagaciones de verdad de referencia (RK45 de alta fidelidad): pocos cientos de MB.
 - Total en disco: < 2 GB. No requiere cloud.
@@ -114,7 +126,7 @@ Estas son las direcciones estándar del marco RIC/RSW en la industria de space s
 | Lenguaje | Python 3.11+ |
 | Deep learning | PyTorch 2.x |
 | PINNs | DeepXDE (preferido sobre implementación cruda en PyTorch) |
-| Astrodinámica | SpiceyPy, Poliastro (validación independiente) |
+| Astrodinámica | **astropy** (marcos de referencia y tiempo: TEME↔GCRS, ITRS↔GCRS) + **scipy** (integración y mínimos cuadrados). *Decidido 2026-09-15.* ⚠️ **Poliastro fue archivado el 14-oct-2023 y queda fuera del stack**; su sucesor `hapsira` no aporta estimador por lotes. SpiceyPy solo si se necesitan efemérides planetarias (no hace falta para C-fair). |
 | Propagador clásico | `sgp4` (Vallado, vía pip) |
 | Estadística | SciPy (Wilcoxon, bootstrap) |
 | Visualización | matplotlib, seaborn |
@@ -136,6 +148,12 @@ tfm-saocom-pinn/
 │   ├── propuesta-TFM-v4-SAOCOM.docx   # Propuesta presentada a UNIR
 │   ├── guia-UNIR-TFE.pdf              # Guía oficial del TFE
 │   └── entregas/                      # F1, F2, F3, predepósito
+├── Plantilla LATEX TFE TFM UNIR/   # Plantilla oficial UNIR — NO MODIFICAR (referencia)
+├── memoria/                        # Documento de trabajo del TFM (ver §17)
+│   ├── memoria.tex                 # Fuente LaTeX de la memoria
+│   ├── bibliografia.bib            # Referencias BibTeX (APA 7 vía apacite)
+│   ├── estilo_unir-1.sty           # Copia del estilo oficial
+│   └── logo_unir.pdf
 ├── data/
 │   ├── raw/                        # TLEs crudos, F10.7, etc (NO commitear a git)
 │   ├── processed/                  # Datasets procesados (gestionar con DVC)
@@ -203,8 +221,9 @@ UNIR **desaconseja completamente** el uso de herramientas de IA para la elaborac
 
 **Implicancia operativa para Claude Code:**
 
-- **Toda generación de código** producida con asistencia de Claude Code debe quedar registrada en un archivo `docs/ai-usage-log.md` con: fecha, propósito, archivo afectado, descripción del aporte.
-- **La memoria final del TFM debe redactarla el autor**, no Claude. Claude puede ayudar a revisar, sugerir reordenamientos, o discutir ideas, pero la redacción del documento de TFE es responsabilidad del autor.
+- **Toda generación de código** producida con asistencia de Claude Code debe quedar registrada en un archivo `docs/logs/ai-usage-log.md` con: fecha, propósito, archivo afectado, descripción del aporte.
+- **La redacción de la memoria SÍ puede asistirse con Claude** (criterio validado por el director en reunión de seguimiento, 2026-09-15). El director habilitó expresamente el uso de IA para acelerar tipeo, ortografía, estilo y redacción. Esto sustituye la regla anterior de este archivo, que reservaba toda la prosa al autor.
+- **La única línea roja es la alucinación.** Claude no inventa datos, cifras, resultados, autores, años, DOIs, páginas ni afirmaciones sobre lo que dice una fuente. Todo lo que se afirme debe ser verificable contra una fuente abierta y leída, o contra una medición propia del TFM. Ante la duda: no escribirlo, y marcarlo como hueco pendiente. Ver §17.6 y §17.7.
 - **El código sí puede ser asistido**, pero el autor debe entender cada línea que se commitea. Si Claude propone algo que el autor no entiende, pedir explicación antes de commitear.
 
 ### Sobre originalidad
@@ -337,7 +356,9 @@ dev = [
 - Lu et al. (2021). *DeepXDE.* SIAM Review 63(1).
 
 ### Sobre PINNs en orbit determination
-- Scorsoglio, Ghilardi, Furfaro (2023). *A Physics-Informed Neural Network Approach to Orbit Determination.* J. Astronaut. Sci. 70(4). **Referencia metodológica principal.**
+- Scorsoglio, Ghilardi, Furfaro (2023). *A Physic-Informed Neural Network Approach to Orbit Determination.* J. Astronaut. Sci. 70(4), art. 25. DOI 10.1007/s40295-023-00392-w. *(Título verificado: dice «Physic-Informed», sin «s», así en el original.)* **Ya no es la referencia metodológica principal** — usa Extreme Learning Machines, resuelve determinación y no predicción, y apunta a cislunar, no a LEO con drag. Ver ficha 4.3 en `memoria/estado-del-arte-fichas.md`.
+- Mahmud, Jiang, Liu, Zhou, Xu (2026). *Physics-informed neural network for predicting orbital parameters of LEO satellites using two line element dataset.* Adv. Space Res. 77(11), 11110-11128. **Antecedente más cercano al planteo del TFM: PINN + solo TLEs + LEO casi circular.** Lectura obligatoria.
+- Acciarini, Baydin, Izzo (2025). *Closing the gap between SGP4 and high-precision propagation via differentiable programming.* Acta Astronautica 226, 694-701. **ML-dSGP4: el competidor metodológico más fuerte sobre el baseline.**
 - Varey et al. (2024). *PINNs for Satellite State Estimation.* arXiv:2403.19736.
 
 ### Sobre SGP4 y mecánica orbital
@@ -359,7 +380,7 @@ dev = [
 - **Preferir cambios pequeños y verificables** sobre refactors grandes.
 - **Ejecutar tests** después de modificar `src/tfm/`.
 - **No introducir dependencias nuevas** sin discutirlo (ya hay un stack definido).
-- **Documentar en `docs/ai-usage-log.md`** los aportes significativos por sesión.
+- **Documentar en `docs/logs/ai-usage-log.md`** los aportes significativos por sesión.
 
 ### Al cerrar cada sesión
 
@@ -418,10 +439,10 @@ Calculados como promedio sobre los **2.244 elsets** descargados (ventana 2024-11
 
 | # | Hallazgo | Acción propuesta | Bloqueante? |
 |---|---|---|---|
-| 1 | F10.7_OBS máx = 400,7 sfu (récord histórico ≈ 380 sfu, ciclo 19) | Verificar si es el Gannon Storm (8-10 mayo 2024, G5) o outlier del catálogo | No, baja prioridad |
+| 1 | F10.7_OBS máx = 400,7 sfu (récord histórico ≈ 380 sfu, ciclo 19) | **RESUELTO 2026-09-15: no es el Gannon Storm.** Medido sobre el CSV: el 400,7 es del 2024-07-30, fuera de la ventana de TLEs; durante Gannon (10-12 may 2024) F10.7 fue 213-233 sfu; el máximo dentro de la ventana es 316,5 sfu el 2025-08-30. Queda abierto si son outliers del catálogo → contrastar con NOAA/SWPC. Ver ficha 2.1 en `memoria/estado-del-arte-fichas.md` | No, baja prioridad |
 | 2 | Altitud −12 km vs propuesta | Documentar en memoria F2 como validación cualitativa del drag | No, redacción F2 |
 | 3 | Densidad 4,16 TLEs/día (>> típico) | Considerar submuestreo para algunos ablations (no usar 100% siempre) | No, decisión de diseño experimental |
-| 4 | 18 gaps > 24h, máx 60h | Marcar candidatos a maniobras + revisar saltos de semi-eje mayor en notebook 01 | **Sí**, parte de la decisión de filtrado de §9 ítem 5 |
+| 4 | 18 gaps > 24h, máx 60h | **RESUELTO 2026-09-15.** `scripts/detectar_maniobras.py`: **52 maniobras** en 539 días (1 cada 10,4 d). Balance de control cierra exacto (+3.366 m por maniobras, −3.357 m por deriva, neto +9 m = cambio observado). **Consecuencia grave: a 7 días de horizonte solo quedan 34 ventanas independientes limpias (bajo=5, medio=14, alto=15), muy por debajo de las 30 por escenario que exige §5.** Ver `docs/hallazgo-maniobras.md` | ~~Sí~~ resuelto, pero **abre una decisión sobre §5** |
 | 5 | Ciclo solar 25 en pico | Citar SWPC/NOAA en memoria para justificar elección de ventana | No, redacción F1 |
 
 ### 16.5 Estado de §9 (próximo paso inmediato planteado en la propuesta)
@@ -440,4 +461,330 @@ Calculados como promedio sobre los **2.244 elsets** descargados (ventana 2024-11
 
 ---
 
-*Última actualización: 2026-05-17 (post-descarga inicial de datos — ver §16). Mantener este archivo sincronizado con las decisiones tomadas durante el desarrollo.*
+## 17. Ciclo de trabajo sobre la memoria LaTeX
+
+> Sección operativa. Define cómo se construye el documento entregable. Todo lo que se escriba
+> en `memoria/memoria.tex` pasa por este ciclo, sin excepciones.
+
+### 17.1 Ubicación de los archivos y regla de la plantilla
+
+| Ruta | Rol |
+|---|---|
+| `Plantilla LATEX TFE TFM UNIR/` | Plantilla oficial de UNIR. **Solo lectura.** Nunca se edita ni se compila desde acá. |
+| `memoria/memoria.tex` | Documento de trabajo real del TFM. Todo el texto va acá. |
+| `memoria/bibliografia.bib` | Única fuente de verdad de las referencias. |
+
+Si UNIR publica una plantilla actualizada, se reemplaza la carpeta de plantilla y se migran a mano
+los cambios de estilo a `memoria/`, nunca al revés.
+
+### 17.2 Toolchain
+
+La máquina tiene **solo `tectonic`** (`/opt/homebrew/bin/tectonic`). No hay pdflatex, xelatex,
+latexmk ni bibtex sueltos. Tectonic resuelve paquetes y corre BibTeX internamente, así que una sola
+invocación alcanza:
+
+```bash
+cd memoria && tectonic -X compile memoria.tex
+```
+
+Para diagnosticar errores de BibTeX o de TeX, agregar `--keep-logs --print`.
+
+**Compilar siempre antes de dar un capítulo por terminado.** Un `.tex` que no compila no es trabajo
+entregable, por bien redactado que esté.
+
+### 17.3 Estructura de capítulos vigente
+
+Se mantiene **la que trae la plantilla**, aunque no coincida exactamente con la que describe
+`programacion.pdf` (que además está pensada para varias tipologías a la vez):
+
+1. Introducción
+2. Contexto y Estado del Arte
+3. Identificación de Requisitos
+4. Objetivos
+5. Desarrollo del trabajo
+6. Conclusiones y Trabajo Futuro
+
+Decisión tomada el 2026-09-15: no reorganizar capítulos ahora. El trabajo en curso se concentra en
+los capítulos 1 y 2. Si el director pide otra estructura, se replantea entonces.
+
+### 17.4 Proporciones del documento
+
+Según indicación del **director en reunión de seguimiento**, las proporciones aproximadas son:
+
+| Bloque | Proporción del largo total |
+|---|---|
+| **Contexto y estado del arte (cap. 2)** | **40–50%** |
+| Resto (introducción, requisitos, objetivos, desarrollo, conclusiones) | 50–60% |
+
+Esto convierte al estado del arte en el capítulo más pesado del TFM y justifica tratarlo como una
+revisión sistemática, no como un repaso bibliográfico breve.
+
+### 17.5 Ciclo por sección — cinco pasos, en orden
+
+Ninguna sección se da por cerrada sin haber pasado por los cinco:
+
+1. **Buscar.** Búsqueda dirigida en fuentes académicas verificables (Google Scholar, arXiv, IEEE
+   Xplore, journals). Se registra qué se buscó y con qué términos.
+2. **Verificar.** Toda fuente se abre y se lee lo suficiente para confirmar que **dice lo que se le
+   atribuye**. Rige la regla del `CLAUDE.md` global: fuente no verificable, fuente que no se cita.
+   Nunca inventar DOIs, páginas ni años.
+3. **Fichar.** La referencia se carga en `memoria/bibliografia.bib` con todos los campos que APA 7
+   exige (autores, año, título, publicación, volumen, número, páginas, DOI/URL). Clave BibTeX con el
+   patrón `apellido_año_palabraclave` (ej. `raissi_2019_pinn`).
+4. **Redactar.** Redacción asistida por Claude sobre las fuentes ya fichadas en el paso 3. **Solo se
+   escribe lo que tiene respaldo en una fuente verificada o en una medición propia del TFM.** Si una
+   frase necesita un dato que nadie verificó, no se escribe: se deja un `\todo`-comentario marcando
+   el hueco. Franco revisa y valida cada sección antes de darla por cerrada.
+5. **Compilar y revisar.** `tectonic -X compile`, revisar que no queden `??` de referencias rotas ni
+   citas huérfanas en la bibliografía.
+
+### 17.6 Citación — APA 7, sin excepciones
+
+- **Estilo:** APA 7 vía `\usepackage{apacite}` + `\bibliographystyle{apacite}`. Ya está en el
+  preámbulo; no cambiar de estilo a mitad de camino.
+- **Regla dura:** *ninguna afirmación sustantiva sin cita.* Todo dato, cifra, definición, resultado
+  ajeno o estado de la técnica lleva su `\cite{}` o `\citeA{}`. Lo único que va sin cita es el aporte
+  propio —la interpretación, la comparación, la crítica y los resultados medidos en este TFM—
+  y en ese caso debe quedar explícito que es elaboración propia.
+- **Comandos de `apacite` a usar:** `\cite{clave}` para cita entre paréntesis, `\citeA{clave}` para
+  cita narrativa, `\citeyear{clave}` cuando el autor ya está en la frase.
+- **Datos y figuras propias:** llevan nota «Elaboración propia» en el `\caption`, y las derivadas de
+  terceros llevan «Adaptado de [cita]».
+
+### 17.7 Originalidad y umbral de plagio
+
+Cada entrega pasa por detector de plagio. **El objetivo es mantenerse por debajo del 10–15% de
+coincidencia**, es decir: entre el 85% y el 90% del documento debe ser texto original de Franco,
+con las fuentes externas integradas mediante paráfrasis citada y no mediante copia.
+
+Consecuencias prácticas:
+
+- **Nada de copiar y pegar** de papers, ni siquiera "para después reescribirlo". Se toma nota de la
+  idea y se redacta de cero.
+- **Cita textual solo cuando la formulación exacta importa**, entrecomillada, breve y con página.
+  Un TFM con muchas citas textuales sube el porcentaje de coincidencia aunque estén bien citadas.
+- **Paráfrasis real**, no sinonimia: reorganizar la idea en la estructura argumental propia.
+- **Reparto de trabajo (ver §10):** Claude busca fuentes, las verifica, las ficha en BibTeX,
+  propone esqueletos, **redacta prosa**, revisa coherencia y compila. Franco valida el contenido,
+  corrige lo que no refleja su criterio y responde por el resultado. La prosa asistida no exime de
+  entenderla: lo que no se pueda explicar sin el texto delante no sobrevive a la defensa oral.
+- **La prosa generada no es lo que mide el detector de plagio.** El detector mide coincidencia con
+  fuentes existentes, y texto redactado de cero no coincide con nada. El riesgo del umbral viene de
+  copiar o parafrasear de más, no de asistir la redacción. Muchas herramientas sí reportan además un
+  score separado de detección de IA: eso se cubre con la declaración de uso, no ocultándolo.
+- **Declaración del uso de IA:** todo aporte de Claude Code sobre la memoria se asienta en
+  `docs/logs/ai-usage-log.md` (fecha, propósito, archivo, descripción), y el uso se declara en la memoria
+  según el manual de IA de UNIR. Ver §10.
+
+### 17.8 Metadatos pendientes de la portada
+
+`memoria/memoria.tex` tiene tres marcadores `PENDIENTE:` que hay que completar antes de cualquier
+entrega formal:
+
+| Campo | Estado |
+|---|---|
+| `\director{}` | pendiente — nombre y apellidos del director asignado |
+| `\nombreciudad{}` | pendiente |
+| `\date{}` | pendiente — fecha de depósito |
+
+Buscar `PENDIENTE:` en el `.tex` para localizarlos.
+
+---
+
+
+---
+
+## 18. Reposicionamiento del aporte tras el estado del arte (2026-09-15)
+
+> Esta sección **no reemplaza** a §2: la pregunta de investigación y el caso de estudio siguen
+> igual. Lo que cambia es **cómo se enuncia la contribución**, porque la revisión bibliográfica
+> encontró trabajos publicados que ocupan parte del terreno que la propuesta daba por propio.
+> Detalle y evidencia en `memoria/estado-del-arte-fichas.md`.
+
+### 18.1 Los tres trabajos que obligan a reformular
+
+| Trabajo | Qué ocupa | Qué deja libre |
+|---|---|---|
+| **Mahmud, Jiang, Liu, Zhou y Xu (2026)**, Adv. Space Res. 77(11):11110-11128 | PINN sobre **solo TLEs** en **LEO casi circular**. Exactamente el régimen de SAOCOM-1A. Baseline: LSTM. | No segmenta por actividad solar, no compara contra SGP4, no aplica tests estadísticos, no usa métricas RIC, n = 2 satélites. |
+| **Levit y Marshall (2011)**, Adv. Space Res. 47(7):1107-1115 | Mejora de **~10× sobre SGP4** en órbitas **heliosíncronas**, validada contra ILRS, con método **clásico** (mínimos cuadrados + propagador numérico). | No segmenta por actividad solar. No discute costo computacional comparado. |
+| **Acciarini, Baydin e Izzo (2025)**, Acta Astronautica 226:694-701 | **ML-dSGP4**: SGP4 diferenciable con redes acopladas, supera a SGP4 y a híbridos. | Es corrección de un propagador analítico, no imposición del residuo de las ecuaciones de movimiento. |
+
+### 18.2 Lo que ya NO se puede presentar como aporte
+
+Escribirlo así en la memoria sería incorrecto y el tribunal lo puede refutar con una cita:
+
+- ❌ «Aplicar PINNs a predicción orbital de satélites LEO a partir de TLEs» → hecho por Mahmud et al. (2026).
+- ❌ «Superar a SGP4 en predicción orbital» → hecho por Levit y Marshall (2011) con un margen mucho mayor, y por Acciarini et al. (2025).
+- ❌ «Acoplar aprendizaje automático con física orbital» → hecho por todos los anteriores.
+
+### 18.3 Lo que SÍ es aporte propio — nueva formulación de la contribución
+
+El aporte del TFM es **metodológico y condicional**, no de invención de técnica:
+
+> **Determinar bajo qué condiciones de actividad solar una PINN conserva ventaja sobre el
+> propagador estándar de la industria, con validación estadística y en un caso de estudio no
+> cubierto por la literatura.**
+
+Sus cuatro componentes, cada uno trazable a un hueco documentado:
+
+1. **Estratificación por actividad solar (F10.7).** Ningún trabajo del estado del arte segmenta
+   resultados por nivel de actividad solar. Es el eje diferencial y el más defendible.
+2. **Protocolo estadístico.** Wilcoxon pareado + bootstrap + Bonferroni. Mahmud et al. reportan
+   mejoras porcentuales sin intervalos de confianza ni tests, con n = 2 satélites.
+3. **Métricas RIC/RSW** en vez de error de posición agregado, que es lo que la industria de SDA
+   usa y lo que permite interpretar físicamente el resultado.
+4. **Caso de estudio SAOCOM-1A.** Satélite SAR argentino no estudiado en esta literatura. Aporte
+   modesto pero real, y con sentido para el contexto local.
+
+### 18.4 El problema abierto de H2 — **requiere decisión**
+
+H2 pide **15% de reducción** de error along-track frente a SGP4. Levit y Marshall (2011) ya
+consiguen **~10×** sobre SGP4 en órbitas SSO con un método clásico. **El umbral queda chico
+frente a lo publicado** y, tal como está enunciado, H2 puede confirmarse y aun así no ser
+impresionante.
+
+Tres salidas, ninguna aplicada todavía porque la decisión es de Franco:
+
+| Opción | Qué implica | Costo |
+|---|---|---|
+| **A. Reencuadre por costo** | Comparar **precisión a igual presupuesto computacional**. La PINN evalúa en tiempo casi constante; Levit y Marshall necesitan integración numérica y ajuste por lotes por objeto. H2 se mantiene pero se agrega la dimensión de costo. | Bajo. Instrumentar tiempos. |
+| **B. Reencuadre por condiciones** | Mantener H2 y declarar explícitamente que la pregunta no es *si* se supera a SGP4 sino *dónde* la ventaja se sostiene. | Nulo. Solo redacción. |
+| **C. Subir el baseline** | Agregar el método de Levit y Marshall como segundo baseline. Es el más riguroso y el más caro. | **Alto.** Propagador numérico + ajuste por lotes. |
+
+**Recomendación:** A + B combinadas. C se menciona como trabajo futuro salvo que el director
+lo pida.
+
+### 18.5 ~~Pregunta abierta~~ Rol de Mahmud et al. (2026) — **resuelto, ver §18.7 ítem 1**
+
+Queda sin resolver si ese trabajo se usa como:
+
+- **(i) Punto de referencia conceptual** — se cita, se lo contrasta y se diferencia el aporte.
+  Costo nulo. *Es lo que esta §18 asume.*
+- **(ii) Cuarto modelo a reproducir e incluir en la comparativa** (PINN-LSTM como baseline extra).
+  Costo alto: reimplementar su arquitectura. Cambiaría §2 y §5.
+
+**Resuelto el 2026-09-15:** se adopta **(i)**, punto de referencia conceptual. Mahmud et al. no se reimplementa; se lo cita, se lo contrasta y se declara en qué el TFM lo mejora (evidencia estadística y foco en un caso concreto). Ver §18.7.
+
+### 18.6 Dato primario que refuerza H2
+
+Oltrogge y Ramrath (2014) miden, a 400 km de altitud, **1,121 km de error por incapacidad de
+predecir el clima espacial** contra **850 m de error por usar TLEs en lugar de una órbita SP**.
+Es decir: **el error por clima espacial supera al error del propio propagador.** Es el sostén
+cuantitativo de la premisa de H2. **No transferir la cifra a SAOCOM-1A** (622 km, no 400 km).
+
+### 18.7 Decisiones tomadas por Franco (2026-09-15)
+
+| # | Tema | Decisión |
+|---|---|---|
+| 1 | **H3 y el solapamiento con Mahmud** | **Se mantiene.** El TFM se apoya en ese resultado y lo **mejora**: mayor evidencia estadística y foco en un satélite concreto. H3 se presenta como replicación reforzada, no como hallazgo nuevo. Redactarlo así explícitamente: reconocer el antecedente y declarar en qué se lo supera. |
+| 2 | **Cadencia de reentrenamiento** | **Se adopta como cuarto eje del aporte.** Se responde empíricamente cruzando frecuencia de llegada de TLEs con los índices de radiación solar. Primeras mediciones en §18.9. |
+| 3 | **Eje de costo computacional** | **Se acepta la limitación.** Se acota a SAOCOM-1A y se declara como tal: no se extrapola a escala de catálogo. Cualquier mención a cribado de conjunciones va como trabajo futuro, no como resultado. |
+| 4 | **Opción C (segundo baseline)** | **C completo**, con los datos ya descargados. Se implementa el método de Levit y Marshall sobre los 2.244 elsets disponibles. Pasa a ser la solución 2 de §2. |
+
+> **Riesgo de cronograma a vigilar.** La decisión 4 agrega un propagador numérico y un ajuste por
+> mínimos cuadrados por lotes al alcance de §8, que ya era ambicioso con ~15 h semanales. Si en la
+> segunda entrega hay retraso, **este es el primer componente a recortar** (degradándolo a C-lite:
+> citar el resultado publicado de Levit y Marshall sin reimplementarlo).
+
+### 18.8 El problema de la verdad de referencia — **crítico, resolver antes de implementar C**
+
+Incorporar C completo crea un problema de **circularidad** que no existía antes:
+
+> Si la verdad de referencia es *un propagador numérico ajustado a TLEs*, y la solución 2 es
+> *un propagador numérico ajustado a TLEs*, entonces el método y la verdad son la misma máquina.
+> La solución 2 ganaría por construcción y el resultado no significaría nada.
+
+**Agravante:** §4 planteaba validar contra efemérides de precisión, pero **SAOCOM-1A no es un
+objetivo del ILRS** (verificado el 2026-09-15 contra el listado de misiones vigentes del ILRS).
+No hay telemetría láser disponible para este satélite.
+
+#### Resolución propuesta — separar suavizado de predicción
+
+| Rol | Qué TLEs usa | Naturaleza |
+|---|---|---|
+| **Verdad de referencia** | TLEs **anteriores y posteriores** a la ventana evaluada | suavizado *(smoothing)* — usa información del futuro |
+| **Todos los métodos comparados** | **solo TLEs anteriores** a la época de predicción | predicción *(filtering)* — causal |
+
+Así la solución 2 y la verdad comparten la maquinaria pero **no la información**, que es la
+distinción que hace justa la comparación. Documentar esto explícitamente en metodología: es el
+punto que un tribunal técnico va a atacar primero.
+
+#### Verdad de referencia externa — **ALOS-4 evaluado y descartado; Sentinel-1A adoptado**
+
+> **Historial de la decisión, a propósito.** El 2026-09-15 propuse ALOS-4 (NORAD 60182) como
+> pista de validación por ser un análogo orbital casi exacto de SAOCOM-1A (628 km · 97,9° · SAR
+> banda L), y se aceptó. **Al verificar la disponibilidad real de datos, la pista no se sostuvo.**
+> Queda documentado para que la decisión se lea sobre evidencia.
+
+**Por qué se descartó ALOS-4.** Consultado el inventario público de normal points del EUROLAS
+Data Center (DGFI-TUM): solo **2 estaciones** (Tsukuba y Golosiiv), **~20 pases en 21 meses**,
+todos los registros con estado `Warning`, y último pase 3 semanas atrás mientras el resto de las
+misiones LEO rastreadas llegan al día. Con esa geometría no se descompone el error en RIC ni se
+valida una predicción a 7 días. Además, los CPF que publica CDDIS son **predicciones**, no verdad.
+
+**La alternativa adoptada: Sentinel-1A.** El planteo estaba mal encuadrado — no hace falta un
+satélite rastreado por láser para *derivar* una verdad, cuando hay misiones que **publican su
+órbita precisa**.
+
+| | Sentinel-1A | SAOCOM-1A (medido, §16.1) |
+|---|---|---|
+| Altitud | 693 km | 622,5 km |
+| Inclinación | 98,18° | 97,888° |
+| Régimen · sensor | SSO amanecer-atardecer · SAR banda C | SSO · SAR banda L |
+| Órbita precisa pública | **sí, `AUX_POEORB`** | no |
+
+Producto `AUX_POEORB`: exactitud requerida **5 cm RMS 3D, típicamente < 1 cm** — frente a errores
+de predicción del orden del kilómetro es **verdad efectivamente exacta**. Efeméride **continua**
+(no pases sueltos), lo que habilita descomposición RIC en cualquier época. **Acceso libre sin
+credenciales**, verificado contra el bucket de AWS Open Data `s1-orbits`.
+
+**Criterio que justifica la elección pese a la diferencia de altitud:** el satélite de validación
+no necesita ser un gemelo orbital, necesita **tener verdad**. Lo que se valida es el *pipeline de
+pseudo-verdad*, y esa pregunta se responde donde exista referencia independiente.
+
+ALOS-4 conserva un rol menor: mencionarlo en metodología como el análogo más cercano entre los
+satélites rastreados por ILRS, evaluado y descartado por cobertura. Muestra que la elección fue
+razonada.
+
+Detalle completo y desglose de trabajo (~28 h) en `docs/plan-baseline-numerico.md` §5.
+
+### 18.9 Cadencia de TLEs vs. régimen solar — primeras mediciones
+
+Medido sobre `data/raw/tles/saocom1a_2024-11-23_2026-05-17.json` (2.244 elsets) cruzado con
+`SW-Last5Years.csv` filtrado a `F10.7_DATA_TYPE == 'OBS'`. Cada Δt se atribuye al bin solar del
+día del TLE anterior.
+
+| Bin solar | n Δt | Δt mediana | Δt media | Δt p90 | TLE/día (mediana) |
+|---|---|---|---|---|---|
+| Bajo (< 120 sfu) | 371 | **4,86 h** | 5,97 h | 9,72 h | 4,94 |
+| Medio (120-150) | 727 | **4,86 h** | 5,92 h | 9,72 h | 4,94 |
+| Alto (> 150 sfu) | 1.131 | **4,86 h** | 5,63 h | 9,72 h | 4,94 |
+
+**Resultado nulo, y es informativo:** la cadencia de re-ajuste del catálogo **no cambia con la
+actividad solar**. Mediana y p90 son idénticas en los tres regímenes. Solo la media baja un poco
+en actividad alta (5,63 vs 5,97 h), lo que sugiere menos huecos largos, no mayor frecuencia base.
+
+**Implicancia para el eje de reentrenamiento:** el suministro de datos es constante, así que
+cualquier necesidad de reentrenar **proviene de que la física cambia, no de que falten datos**.
+Eso limpia el experimento: la variable es el régimen solar, no la disponibilidad.
+
+#### Persistencia de los regímenes solares — la escala temporal del reentrenamiento
+
+| Bin solar | n rachas | Racha mediana | Racha máxima |
+|---|---|---|---|
+| Bajo (< 120) | 19 | 4 días | 18 días |
+| Medio (120-150) | 42 | 4 días | 17 días |
+| Alto (> 150) | 24 | **5 días** | **101 días** |
+
+**Lectura:** los regímenes solares persisten típicamente **4-5 días**. Ese es el orden de magnitud
+en el que hay que sondear la cadencia de reentrenamiento — no horas, no meses. Y la racha de
+**101 días** en actividad alta da un tramo largo y estable, ideal para entrenar y evaluar sin
+cambios de régimen de por medio.
+
+**Cobertura dentro de la ventana de TLEs:** 266 días altos / 180 medios / 91 bajos (537 totales).
+Consistente con §16.3, con diferencias menores por acotar al rango de épocas de los TLEs.
+
+---
+
+
+*Última actualización: 2026-09-15 (estado del arte rondas 1-2; reposicionamiento del aporte y decisiones de alcance — ver §17 y §18). Mantener este archivo sincronizado con las decisiones tomadas durante el desarrollo.*
