@@ -37,6 +37,34 @@ entradas existentes):
 Omitir las subsecciones que no tengan contenido real.
 -->
 
+## 2026-10-12 — Correcciones del tutor sobre los capítulos 1 y 2
+
+**Qué se trabajó**
+- Se procesó la devolución del tutor sobre la introducción y el estado del arte. Pidió mantener el tono académico, citando como ejemplos «verdaderamente incómodo» y «de libro». Sugirió además unificar los regionalismos («descripta», «acá») a español académico formal.
+- Se relevaron los capítulos 1 y 2 completos de `memoria/memoria.tex` y se armó una lista de cambios en tres bloques. Bloque A: 27 ítems de tono. Bloque B: regionalismos y anglicismos. Bloque C: 5 errores de contenido encontrados al releer.
+- El bloque C se contrastó con un workflow de verificación adversarial: 2 revisores por hallazgo, uno con la lente de datos y fuente y otro con la de texto y contexto. Los 10 votos fueron «no refutado».
+- Se compiló con `tectonic` sin errores ni referencias rotas, y un grep confirmó que no quedaron expresiones marcadas.
+
+**Decisiones tomadas**
+- Se aprobaron los bloques A y B completos. El bloque B se aplicó ahora y no al final del TFE, porque los capítulos 1 y 2 ya están cerrados.
+- Para el bloque C se acordó aceptar solo lo que pasara el filtro adversarial. Pasaron los 5 hallazgos.
+
+**Archivos creados o modificados**
+- `memoria/memoria.tex` y `memoria/memoria.pdf` — commit `3ae33ff` (82 inserciones, 74 eliminaciones en el `.tex`).
+
+**Hallazgos**
+- Quedaban en la memoria cifras y afirmaciones de la ventana de 539 días, que contradecían §16.6 de `CLAUDE.md` (regla R1):
+  - La prosa de la Tabla 2.1 citaba 2.244 elsets entre noviembre de 2024 y mayo de 2026.
+  - El texto afirmaba que la tormenta Gannon quedaba fuera de la muestra. Está dentro: hay 12 elsets entre el 10 y el 12 de mayo de 2024.
+  - La sección de limitaciones decía que el régimen bajo estaba subrepresentado, cuando es el 51,6 %.
+  - La excentricidad figuraba como 1,41×10⁻⁴; el valor vigente es 1,53×10⁻⁴.
+- «Una constelación entera» exageraba lo que dice la fuente: Acciarini et al. (2024) reportan 40 de 49 satélites de un mismo lanzamiento.
+
+**Pendiente para la próxima sesión**
+- Confirmar con el script de ventanas la maniobra de SAOCOM-1A que el detector registra entre el 9 y el 10 de mayo de 2024, superpuesta con Gannon. Si se confirma, decidir si entra en el capítulo de desarrollo.
+- Actualizar la fila 1 de §16.4 de `CLAUDE.md`, que sigue diciendo que el pico de 400,7 sfu (30/7/2024) queda fuera de la ventana de TLEs.
+- Responderle al tutor sobre la reunión propuesta para el miércoles a las 19:00 hora de Madrid.
+
 ## 2026-09-15 — Reposicionamiento del aporte, ampliación de la ventana de datos y cimientos de C-fair
 
 **Qué se trabajó**

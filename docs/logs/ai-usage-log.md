@@ -135,3 +135,31 @@
 - Cerrar las verificaciones de §3.5 del tracker (parámetros de atmósfera contra Vallado, sensibilidad del umbral de maniobras, máximo de F10.7 contra NOAA/SWPC) antes de que entren en la memoria.
 
 ---
+
+## 2026-10-12 — Sesión 4: Correcciones del tutor sobre tono y registro (capítulos 1-2)
+
+**Asistente:** Claude Opus 5.5 (Claude Code CLI). Un workflow de verificación adversarial con 10 subagentes (5 hallazgos × 2 lentes).
+
+**Propósito de la sesión:**
+- Aplicar las correcciones del tutor sobre la introducción y el estado del arte: tono académico y unificación de los regionalismos a español académico formal.
+
+**Archivos creados/modificados:**
+- `memoria/memoria.tex`, `memoria/memoria.pdf` (commit `3ae33ff`).
+- `docs/logs/bitacora.md`, `docs/logs/ai-usage-log.md` (esta entrada).
+
+**Aporte concreto de la IA:**
+- **Relevamiento exhaustivo**: leyó los capítulos 1 y 2 completos y buscó con grep las expresiones coloquiales, regionales y anglicismos. Propuso cada reemplazo con su línea y su texto actual, sin aplicar nada antes de la aprobación.
+- **Detección de errores que el tutor no había marcado**: encontró 4 cifras o afirmaciones heredadas de la ventana de 539 días y una exageración respecto de la fuente (bloque C).
+- **Verificación adversarial**: lanzó un workflow en el que 2 revisores intentaron refutar cada hallazgo, uno contra los datos y el PDF fuente y otro contra el contexto del texto. Ninguno fue refutado. Entre otras cosas, los revisores confirmaron contra el JSON crudo que hay 12 elsets durante Gannon y contra el PDF de Acciarini la cifra de 40 de 49 satélites.
+- **Aplicación y verificación**: aplicó las ediciones, compiló con `tectonic` sin errores y confirmó con grep que no quedaron residuos.
+
+**Aporte del autor (Franco):**
+- Aprobación de los bloques A y B.
+- Diseño del criterio para el bloque C: que solo se aplicara lo que sobreviviera a una verificación adversarial.
+- Pedido de commit y de cierre de sesión.
+
+**Pendiente para sesiones siguientes:**
+- Verificar la maniobra del 9-10/5/2024 superpuesta con Gannon antes de usarla en la memoria.
+- Corregir la fila 1 de §16.4 de `CLAUDE.md` (pico de 400,7 sfu, hoy dentro de la ventana).
+
+---
