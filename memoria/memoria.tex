@@ -117,15 +117,14 @@ El 4 de febrero de 2022 SpaceX perdió 40 de los 49 satélites Starlink que hab�
 lanzado dos días antes. La causa no fue una falla de fabricación ni un error de
 lanzamiento: fueron errores en el cálculo de los índices de clima espacial
 predichos y el consiguiente aumento no anticipado del arrastre atmosférico
-\cite{acciarini_2024_densidad}. El detalle que vuelve al episodio verdaderamente
-incómodo es que la tormenta geomagnética asociada fue \emph{solo menor}. Dos
+\cite{acciarini_2024_densidad}. Lo más significativo del episodio es que la
+tormenta geomagnética asociada fue \emph{de intensidad menor}. Dos
 eyecciones de masa coronal consecutivas impactaron la Tierra el 3 y el 4 de
 febrero y produjeron un aumento promedio de la densidad termosférica de
 aproximadamente un 20\,\%, con picos locales de hasta el 60\,\% respecto del 2 de
-febrero \cite{acciarini_2024_densidad}. Es decir: no hizo falta un evento
-extremo. Bastó con que el estado de la atmósfera superior se apartara
-moderadamente de lo previsto para que una constelación entera terminara
-reentrando.
+febrero \cite{acciarini_2024_densidad}. No fue necesario, por tanto, un evento
+extremo: bastó una desviación moderada del estado de la atmósfera superior
+respecto de lo previsto para provocar la reentrada de la mayor parte del lote.
 
 Ese caso condensa el problema que motiva este trabajo. La predicción de la
 trayectoria de un satélite en órbita terrestre baja (\emph{low Earth orbit}, LEO)
@@ -135,13 +134,14 @@ mueve. La densidad de la termosfera varía en órdenes de magnitud en función d
 actividad solar y geomagnética, y esa variación es difícil de anticipar incluso
 con pocas horas de aviso.
 
-El contexto operativo agrava el asunto. Según el recuento que recogen
+El contexto operativo acentúa el problema. Según el recuento que recogen
 \citeA{caldas_2024_exogenas} de la literatura de vigilancia espacial, alrededor
 de un millón de objetos de más de un centímetro orbitan actualmente la Tierra,
 de los cuales solo unos 35.000 de más de diez centímetros se rastrean con
 regularidad. Evitar una reacción en cadena de colisiones
 --- el llamado síndrome de Kessler --- exige predecir con exactitud dónde va a
-estar cada uno de esos objetos. Y ahí aparece la brecha: los métodos físicos
+estar cada uno de esos objetos. Es en ese punto donde se manifiesta la brecha:
+los métodos físicos
 aproximados de uso corriente acumulan errores del orden de los kilómetros en
 predicciones a siete días, una magnitud insuficiente cuando el objeto a evitar
 mide menos de un metro \cite{caldas_2024_survey}.
@@ -167,7 +167,7 @@ en lugar de una órbita de perturbaciones especiales. Dicho de otro modo: a esa
 altitud, el error que aporta el desconocimiento del medio supera al que aporta la
 simplificación del modelo. Esa asimetría es la que abre la puerta a los métodos
 basados en datos, porque sugiere que lo que hay que aprender no es la física
-orbital --- que ya está bien descripta --- sino la parte del movimiento que la
+orbital --- que ya está bien descrita --- sino la parte del movimiento que la
 física simplificada deja sin explicar.
 
 Sobre esa discrepancia trabaja la familia de métodos que este trabajo evalúa:
@@ -199,7 +199,7 @@ El problema concreto que aborda este trabajo se enuncia así: \emph{dado
 de actividad solar una red neuronal informada por la física predice su posición
 futura mejor que el propagador estándar de la industria?}
 
-Conviene desarmar el enunciado, porque cada cláusula responde a una restricción
+Conviene desglosar el enunciado, porque cada cláusula responde a una restricción
 deliberada.
 
 \textbf{«Únicamente el histórico público de TLEs».} El trabajo se apoya en datos
@@ -247,7 +247,7 @@ aproximados alcanza la escala kilométrica \cite{caldas_2024_survey}.
 
 El trabajo se organiza alrededor de tres hipótesis falsables, formuladas de modo
 que cualquier resultado --- confirmación, refutación o resultado parcial --- sea
-informativo. Se enuncian acá de forma resumida y se desarrollan en el
+informativo. Se enuncian aquí de forma resumida y se desarrollan en el
 Capítulo~\ref{cap:objetivos}.
 
 Conviene explicitar por qué H2 está formulada como una \emph{dependencia} y no
@@ -265,9 +265,9 @@ diferencia, sino una diferencia entre diferencias.
 	(F10.7 por debajo de 120\,sfu), la PINN no presenta ventaja sobre SGP4 en
 	error \emph{along-track} medio para horizontes de uno a siete días. Se admite
 	explícitamente que SGP4, ajustado durante décadas contra el catálogo real, es
-	difícil de superar en su zona de comodidad \cite{vallado_2006_sgp4}.
+	difícil de superar en el régimen para el que fue calibrado \cite{vallado_2006_sgp4}.
 
-	\item \textbf{H2 (la apuesta).} La ventaja de la PINN sobre SGP4 en error
+	\item \textbf{H2 (hipótesis principal).} La ventaja de la PINN sobre SGP4 en error
 	\emph{along-track} \textbf{depende del régimen de actividad solar}: la
 	diferencia media de error entre ambos métodos es mayor en ventanas de
 	actividad alta (por encima de 150\,sfu) que en ventanas de actividad baja,
@@ -322,7 +322,7 @@ trazable a un hueco documentado en el Capítulo~\ref{cap:sota}:
 \end{enumerate}
 
 A esos cuatro elementos se suma una contribución de otro orden, que conviene
-declarar sin rodeos para no presentarla como novedad: la \textbf{replicación
+declarar de forma explícita para no presentarla como novedad: la \textbf{replicación
 reforzada} del resultado de \citeA{mahmud_2026_pinn}. Que una red informada por
 la física mejore a su equivalente sin término físico sobre elementos de dos
 líneas ya está publicado; lo que este trabajo agrega es someter esa comparación
@@ -332,10 +332,12 @@ Las limitaciones son igual de explícitas. El estudio se acota a un único
 satélite, de modo que ninguna conclusión se extrapola a escala de catálogo. La
 ausencia de efemérides de precisión públicas para SAOCOM-1A obliga a construir
 una verdad de referencia derivada, con las cautelas metodológicas que se detallan
-en el Capítulo~\ref{cap:desarrollo}. Y la ventana temporal de datos, que coincide
-con el máximo del ciclo solar 25, ofrece cobertura privilegiada para las
-condiciones de alta actividad pero deja los regímenes de actividad baja
-comparativamente menos representados.
+en el Capítulo~\ref{cap:desarrollo}. Y la ventana temporal de datos, que abarca
+desde el mínimo entre los ciclos solares 24 y 25 hasta el máximo del ciclo 25, no
+reparte los días de manera uniforme entre los regímenes de actividad: el régimen
+bajo concentra algo más de la mitad de los días observados, mientras que los
+regímenes medio y alto quedan comparativamente menos representados, como se
+detalla en la Tabla~\ref{tab:f107}.
 
 \section{Estructura del trabajo}
 
@@ -441,9 +443,9 @@ caso al registro en lugar de repetir uno.
 \subsection{Parámetros orbitales medidos}
 
 Los parámetros de diseño de la misión no describen bien el estado actual del
-satélite. La Tabla~\ref{tab:saocom} compara los valores de diseño con los promedios calculados sobre los 2.244 conjuntos de elementos
-descargados para la ventana comprendida entre el 23 de noviembre de 2024 y el 16
-de mayo de 2026.
+satélite. La Tabla~\ref{tab:saocom} compara los valores de diseño con los promedios calculados sobre los 10.313
+conjuntos de elementos únicos descargados para la vida completa del satélite,
+comprendida entre el 8 de octubre de 2018 y el 15 de septiembre de 2026.
 
 \begin{table}[H]
 \centering
@@ -575,7 +577,7 @@ precesión del nodo ascendente, y es justamente ese efecto el que hace posible l
 órbita heliosíncrona: eligiendo adecuadamente inclinación y semieje mayor, la
 precesión inducida por $J_2$ iguala el movimiento aparente del Sol y el plano
 orbital conserva su orientación respecto de la iluminación. SAOCOM-1A, con una
-inclinación medida de 97,888$^\circ$, es un caso de libro de este régimen.
+inclinación medida de 97,888$^\circ$, es un ejemplo representativo de este régimen.
 
 La segunda es el arrastre atmosférico. A diferencia de $J_2$, que se conoce con
 gran exactitud, el arrastre depende de la densidad del medio, que es la variable
@@ -602,13 +604,13 @@ gravitacional terrestre, $\mathbf{a}_{J_2}$ la aceleración perturbadora asociad
 al segundo armónico zonal y $\mathbf{a}_{\text{drag}}$ la aceleración por
 arrastre, que depende de la densidad local del medio y de la velocidad relativa
 del satélite respecto de la atmósfera. La asimetría de conocimiento entre los
-tres términos es total: los dos primeros se calculan con exactitud sobrada para
+tres términos es total: los dos primeros se calculan con exactitud más que suficiente para
 el horizonte de siete días, mientras que el tercero arrastra la incertidumbre de
 la densidad. Toda la dificultad del problema se concentra en el último sumando, y
 la Sección~\ref{sec:densidad} se ocupa de cuantificar cuánta es.
 
 Esa asimetría es justamente la que vuelve atractiva la aproximación
-physics-informed: lo que queda por aprender no es la dinámica completa sino la
+informada por la física: lo que queda por aprender no es la dinámica completa sino la
 porción que la Ecuación~\ref{eq:dinamica}, con un modelo de densidad
 simplificado, no alcanza a explicar.
 
@@ -657,7 +659,7 @@ Defensa estadounidense. Su aporte central fue documentar que el código público
 circulación había divergido del que efectivamente genera los TLEs, una
 discrepancia que invalidaba silenciosamente comparaciones previas.
 
-Vale una precisión, porque afecta cómo se cita este trabajo: es un documento de
+Cabe una precisión, porque afecta cómo se cita este trabajo: es un documento de
 \emph{implementación}. Se lo cita para establecer qué es SGP4 y para el hecho de
 la divergencia entre código público y operativo, no para la magnitud de su error.
 La revisión de este trabajo buscó explícitamente cifras de exactitud en ese
@@ -675,7 +677,7 @@ denominado \emph{Enhanced GP}, propagaron esos TLEs y midieron la diferencia
 posicional contra la verdad, barriendo altitudes desde 350\,km hasta la órbita
 geosíncrona y varias combinaciones de inclinación y ascensión recta del nodo.
 
-Sus tres resultados relevantes acá son:
+Sus tres resultados relevantes aquí son:
 
 \begin{enumerate}
 	\item El proceso de ajuste, y por extensión la teoría SGP4 subyacente,
@@ -698,7 +700,7 @@ que \emph{el error por clima espacial supera al error del propio propagador}. Es
 exactamente la premisa que sostiene H2, y pasa de ser una intuición razonable a
 ser un dato medible. Ahora bien, la cifra corresponde a 400\,km de altitud y la
 densidad atmosférica cae fuertemente con la altura; SAOCOM-1A opera unos 220\,km
-más arriba. La cifra se usa acá para el argumento cualitativo --- el clima
+más arriba. La cifra se usa aquí para el argumento cualitativo --- el clima
 espacial domina --- y no como predicción del error esperable en este caso.
 
 El tercer punto tiene una consecuencia que atraviesa todo el capítulo: el
@@ -732,7 +734,7 @@ errores del método son de unos 3\,km a treinta días vista.
 
 Este resultado tiene dos consecuencias para el trabajo.
 
-La primera es positiva: cierra, por fin con fuente primaria, la cuestión de la
+La primera es positiva: resuelve, con fuente primaria, la cuestión de la
 magnitud del error de SGP4. No hace falta deducirla del factor de mejora, porque
 el propio trabajo la reporta de forma directa: los TLEs de los objetos analizados
 presentan un sesgo instantáneo de rango respecto de la verdad de
@@ -741,20 +743,20 @@ aproximadamente $1{,}5$\,km/día \cite{levit_2011_tle}. Conviene no confundirlo
 con los 100\,m/día del método propuesto por esos mismos autores: la primera
 cifra describe al propagador analítico y la segunda a su alternativa numérica.
 
-Ese par de cifras es el que la literatura divulgativa repite como regla de
-pulgar --- del orden de un kilómetro en la época, con un crecimiento de entre uno
+Ese par de cifras es el que la literatura divulgativa repite como regla
+empírica --- del orden de un kilómetro en la época, con un crecimiento de entre uno
 y tres kilómetros diarios --- sin referirla a una medición concreta. Conviene
 entonces acotar su alcance en lugar de adoptarla como constante: es error de
 \emph{rango}, no \emph{along-track} puro; corresponde a los objetos rastreados
 por el ILRS que los autores emplearon; y es un valor típico con dispersión
 declarada, no una cota superior.
 
-La segunda obliga a reformular la ambición del trabajo. Superar a SGP4 no es la
-vara alta. Un método clásico de 2011, sin ningún componente de aprendizaje
+La segunda obliga a reformular la ambición del trabajo. Superar a SGP4 no constituye
+el criterio exigente. Un método clásico de 2011, sin ningún componente de aprendizaje
 automático, ya lo supera por un factor de diez en el mismo régimen orbital que
 ocupa SAOCOM-1A. Cualquier resultado de este trabajo que se presente como
-«superamos a SGP4» sería, en el mejor de los casos, redundante. La vara relevante
-es otra: superar a SGP4 \emph{sin} necesitar un propagador numérico de alta
+«superamos a SGP4» sería, en el mejor de los casos, redundante. El criterio
+relevante es otro: superar a SGP4 \emph{sin} necesitar un propagador numérico de alta
 precisión y un ajuste por lotes por objeto, o bien caracterizar \emph{dónde} se
 sostiene la ventaja. De ahí que este trabajo incorpore el método de
 \citeA{levit_2011_tle} como segundo punto de comparación y no se conforme con
@@ -802,8 +804,8 @@ asociado a tormentas. Los dos son necesarios: F10.7 describe el nivel base y
 varía con la rotación solar y el ciclo de once años, mientras que los índices
 geomagnéticos describen los eventos.
 
-Este trabajo usa F10.7 como variable de estratificación. La justificación honesta
-no es que sea el mejor descriptor disponible, sino que es la entrada estándar de
+Este trabajo usa F10.7 como variable de estratificación. La justificación de esta
+elección no es que sea el mejor descriptor disponible, sino que es la entrada estándar de
 los modelos de densidad operativos, es un valor diario simple, y está disponible
 públicamente con serie histórica larga. Como se verá en la
 Sección~\ref{sec:exogenas}, el trabajo más cercano en la idea de condicionar la
@@ -843,7 +845,7 @@ reducción del orden del 60\,\% respecto de los modelos semiempíricos. Publican
 además el modelo resultante y un paquete abierto de ingestión y evaluación de
 datos, lo que facilita la reproducibilidad.
 
-Dos lecturas de este resultado importan acá. La primera es que confirma que hay
+Dos lecturas de este resultado importan aquí. La primera es que confirma que hay
 señal aprendible en el problema: los modelos empíricos no están saturando la
 información disponible en los índices. La segunda es más sutil: el trabajo mejora
 la \emph{densidad}, no la \emph{órbita}. Entre una y otra median el coeficiente
@@ -877,7 +879,8 @@ importa para este trabajo: \emph{el pronóstico falló en todos los horizontes}.
 subestimado entre 100 y 300 unidades en todos los horizontes de pronóstico de
 cero a tres días. Los autores atribuyen el fallo a que los modelos de pronóstico
 de $a_p$ descansan fuertemente en un supuesto de persistencia, que funciona
-razonablemente en períodos tranquilos y se rompe justo cuando hace falta.
+razonablemente en períodos tranquilos y deja de ser válido precisamente durante
+los eventos en que más se lo necesita.
 Documentan además el efecto sobre un objeto concreto, cuya tasa de decaimiento
 pasó de unos 38\,m/día antes de la tormenta a 180\,m/día durante el evento, más
 de cuatro veces.
@@ -890,11 +893,14 @@ vigentes, el error del índice es grande incluso a un día. Un método que apren
 la respuesta del objeto a las condiciones observadas ataca un flanco distinto del
 que ataca un mejor pronóstico.
 
-Corresponde una aclaración sobre el uso de este caso: la tormenta Gannon es de
-mayo de 2024 y la ventana de datos de este trabajo comienza en noviembre de 2024,
-de modo que el evento queda fuera de la muestra por unos seis meses. Se lo cita
-como justificación física y como contexto del ciclo solar 25, nunca como evento
-contenido en los datos analizados.
+Corresponde una aclaración sobre el uso de este caso. La tormenta Gannon queda
+dentro del período cubierto por los datos de este trabajo, cuya ventana se
+extiende desde el 8 de octubre de 2018 hasta el 15 de septiembre de 2026, y los
+conjuntos de elementos de SAOCOM-1A correspondientes a los días 10 a 12 de mayo
+de 2024 forman parte de la muestra. En esta sección, sin embargo, se la cita
+como justificación física y como contexto del ciclo solar 25: las cifras
+mencionadas proceden de \citeA{parker_2024_gannon} y no de un análisis propio
+del evento sobre SAOCOM-1A.
 
 \section{Redes neuronales informadas por la física}
 \label{sec:pinns}
@@ -927,7 +933,7 @@ Tres propiedades de esta formulación son las que vuelven atractiva su aplicaci�
 al problema de este trabajo. Primero, los puntos de colocación no requieren dato
 observado: la física puede imponerse donde no hay TLEs, lo que es directamente
 pertinente ante un muestreo irregular con huecos. Segundo, la red no tiene que
-aprender la parte de la dinámica que ya está bien descripta, sino concentrarse en
+aprender la parte de la dinámica que ya está bien descrita, sino concentrarse en
 lo que la física simplificada no explica. Tercero, la solución resultante es
 continua y diferenciable en el tiempo, no una secuencia de puntos.
 
@@ -966,8 +972,8 @@ derivan \emph{por qué} las PINNs fallan --- las distintas componentes de la
 pérdida convergen a velocidades muy diferentes --- y proponen un esquema de
 ponderación adaptativa basado en los autovalores del núcleo.
 
-\citeA{krishnapriyan_2021_fallos} son los más severos, y su crítica es la más
-necesaria de citar. Demuestran que, si bien las metodologías PINN existentes
+\citeA{krishnapriyan_2021_fallos} formulan la crítica más exigente, y también la
+más necesaria de citar. Demuestran que, si bien las metodologías PINN existentes
 aprenden buenos modelos para problemas relativamente triviales, pueden fallar
 fácilmente en aprender fenómenos físicos relevantes para problemas apenas un poco
 más complejos. Analizan operadores de convección, reacción y difusión, y aportan
@@ -975,10 +981,10 @@ evidencia de que la regularización blanda de las PINNs --- es decir, el hecho d
 que la física entre como penalización y no como restricción estructural ---
 introduce dificultades de optimización que pueden volver el problema peor
 condicionado. El punto decisivo de su argumento es que estos fallos \emph{no} se
-deben a falta de capacidad expresiva de la red: el paisaje de la pérdida es duro
-de optimizar, no la función difícil de representar. Proponen dos remedios: una
-regularización curricular, donde el término físico arranca simple y se complejiza
-progresivamente, y un replanteo del problema como aprendizaje secuencia a
+deben a falta de capacidad expresiva de la red: la dificultad reside en
+optimizar el paisaje de la pérdida, no en representar la función. Proponen dos
+remedios: una regularización curricular, donde el término físico se introduce en
+forma simple y aumenta progresivamente su complejidad, y un replanteo del problema como aprendizaje secuencia a
 secuencia en vez de predicción del espacio-tiempo completo de una vez.
 
 \citeA{mcclenny_2020_autoadaptativas} abordan la misma familia de problemas desde
@@ -1014,27 +1020,27 @@ mitigaciones propuestas. Elaboración propia a partir de las fuentes citadas.}
 \label{tab:patologias}
 \end{table}
 
-Vale subrayar un rasgo común: las cuatro mitigaciones operan sobre el mismo lugar
+Cabe subrayar un rasgo común: las cuatro mitigaciones operan sobre el mismo lugar
 --- cómo se pesa el término físico frente al de datos, sea de forma global o
 punto a punto ---.
 
 \subsection{Qué implica esto para el diseño experimental}
 
-El hilo que une a estos cuatro trabajos es que el talón de Aquiles de una PINN es
+El hilo que une a estos cuatro trabajos es que el punto débil de una PINN es
 el balance entre el término de datos y el término de física, es decir, el
 hiperparámetro $\lambda$ de la Ecuación~\ref{eq:pinn_loss}. Esto tiene dos
 consecuencias concretas para este trabajo.
 
 La primera es que el estudio de ablación sobre $\lambda$ deja de ser una
 precaución genérica y pasa a ser una respuesta a literatura específica. Barrer
-$\lambda$ en un rango amplio no es prolijidad metodológica: es lo que la
+$\lambda$ en un rango amplio no es un exceso de cautela metodológica: es lo que la
 literatura indica que determina si el método funciona.
 
 La segunda es interpretativa. Si la PINN de este trabajo rinde mal, hay al menos
-dos explicaciones distinguibles: que el planteo physics-informed no aporte en
+dos explicaciones distinguibles: que el planteo informado por la física no aporte en
 este problema, o que el entrenamiento haya caído en una de las patologías
 documentadas. Reconocerlas por anticipado permite diseñar el experimento de forma
-que un resultado negativo sea interpretable en lugar de simplemente decepcionante.
+que un resultado negativo sea interpretable en lugar de simplemente no concluyente.
 
 \section{Aprendizaje automático y PINNs en astrodinámica}
 \label{sec:astroml}
@@ -1060,19 +1066,20 @@ siguen atacan causas distintas, y confundirlas lleva a comparar lo incomparable.
 diferenciable. El resultado, dSGP4, habilita tres cosas que el SGP4 clásico no
 permite: calcular gradientes de la salida respecto de las entradas y de los
 parámetros, propagar por lotes sobre acelerador gráfico, y --- lo más relevante
-acá --- acoplar redes neuronales dentro del propagador para refinar entradas,
+aquí --- acoplar redes neuronales dentro del propagador para refinar entradas,
 salidas y parámetros por descenso de gradiente. A ese esquema lo llaman
 ML-dSGP4, y reportan que supera tanto al SGP4 base como a esquemas híbridos
 previos.
 
-Este trabajo plantea una pregunta incómoda que conviene responder antes de que la
-formule un evaluador: si ya existe un SGP4 diferenciable acoplable a redes, ¿para
+La existencia de ML-dSGP4 plantea una pregunta que conviene responder
+explícitamente: si ya existe un SGP4 diferenciable acoplable a redes, ¿para
 qué una PINN desde cero? La respuesta defendible es que se trata de dos
 estrategias distintas frente al mismo problema. ML-dSGP4 \emph{corrige un
 propagador analítico}: aprende a ajustar entradas y salidas de una teoría cuya
 estructura se mantiene fija, incluido su modelo simplificado de arrastre. Una
 PINN \emph{impone el residuo de las ecuaciones de movimiento}: la dinámica entra
-como restricción sobre una solución libre, no como caja a corregir. Cuál de las
+como restricción sobre una solución libre, no como un modelo cerrado cuyas
+salidas se corrigen. Cuál de las
 dos conviene es una pregunta empírica, y depende de si el error que se busca
 capturar es una desviación respecto de la teoría o una física que la teoría no
 contiene. Este trabajo no la resuelve --- no incluye ML-dSGP4 en la comparativa
@@ -1100,13 +1107,13 @@ gravitatorio. La segunda es que no reportan error \emph{along-track}.
 Esto deja libre, precisamente, el cruce que este trabajo ocupa: estratificación
 por F10.7 con métricas en el marco solidario al satélite. Pero también obliga a
 justificar la elección de F10.7 en lugar de los descriptores OMNI, y la
-justificación honesta ya se dio en la Sección~\ref{sec:densidad}: F10.7 es la
+justificación de esa elección ya se dio en la Sección~\ref{sec:densidad}: F10.7 es la
 entrada estándar de los modelos de densidad operativos y un proxy diario simple y
 disponible, no necesariamente el descriptor más informativo.
 
 \subsection{PINNs para determinación orbital}
 
-\citeA{scorsoglio_2023_od} aplicaron el principio physics-informed a la
+\citeA{scorsoglio_2023_od} aplicaron el principio de informar la red con la física a la
 determinación orbital. Es un antecedente legítimo, pero su encaje con este
 trabajo es más débil de lo que el título sugiere.
 
@@ -1116,8 +1123,8 @@ es de ajuste, el segundo de extrapolación. Usan además máquinas de aprendizaj
 extremo, redes de una sola capa con pesos de entrada aleatorios, en lugar de
 redes profundas entrenadas por descenso de gradiente, de modo que las patologías
 de la Sección~\ref{sec:patologias} no se les aplican del mismo modo. Y su línea
-de trabajo apunta al entorno cislunar, donde el arrastre atmosférico
-sencillamente no existe como término.
+de trabajo apunta al entorno cislunar, donde el arrastre atmosférico no
+interviene.
 
 La consecuencia práctica es que este trabajo no puede apoyarse en
 \citeA{scorsoglio_2023_od} como referencia metodológica. Ese lugar lo ocupan
@@ -1144,7 +1151,7 @@ amplitud.
 
 El encaje con este trabajo es de patrón conceptual, no de dominio: el residuo que
 la red aprende es, en \citeA{varey_2024_pinn}, propulsión y presión de radiación;
-acá es arrastre mal modelado bajo actividad solar variable. La cita sirve para
+aquí es arrastre mal modelado bajo actividad solar variable. La cita sirve para
 sostener que la estrategia «la PINN aprende lo que la física simplificada no
 captura» ya está validada en astrodinámica operativa y en un contexto
 institucional exigente.
@@ -1163,13 +1170,15 @@ LSTM base sin término físico, mejoras del coeficiente de determinación del or
 del 59,5\,\% en inclinación y del 59,1\,\% en anomalía media.
 
 El solapamiento es alto y explícito: PINN, solo TLEs, LEO cuasi-circular. La
-órbita de SAOCOM-1A, con excentricidad medida de $1{,}41\times10^{-4}$, cae de
-lleno en el régimen que ellos validan. Honestidad ante todo: la pregunta
+órbita de SAOCOM-1A, con una excentricidad media medida de $1{,}53\times10^{-4}$
+(Tabla~\ref{tab:saocom}), se sitúa
+plenamente dentro del régimen que ellos validan. Debe reconocerse, por tanto,
+que la pregunta
 «¿puede una PINN predecir órbitas LEO a partir de TLEs?» está respondida, y este
 trabajo no puede presentarla como propia.
 
 Lo que queda abierto, y es donde este trabajo se ubica, es todo lo demás. El
-baseline de \citeA{mahmud_2026_pinn} es un LSTM puro, no el propagador que la
+modelo de referencia de \citeA{mahmud_2026_pinn} es un LSTM puro, no el propagador que la
 industria efectivamente usa. No segmentan resultados por actividad solar. No
 reportan un control sin término físico que permita aislar la contribución de la
 física. Sus métricas son de posición y velocidad agregadas, no la descomposición
@@ -1183,7 +1192,7 @@ resultado. Y las mejoras porcentuales se reportan sobre dos satélites.
 % antes del depósito, o suavizar a «no se desprenden del resumen».
 
 Este trabajo se apoya en ese resultado y busca reforzarlo más que refutarlo: la
-posición honesta es presentar la parte coincidente como replicación, y reivindicar
+posición adecuada es presentar la parte coincidente como replicación, y reivindicar
 como aporte la evidencia estadística y la caracterización de las condiciones bajo
 las cuales la ventaja se sostiene.
 
@@ -1235,18 +1244,17 @@ aporte.
 \textbf{Ningún trabajo revisado reporta resultados segmentados por régimen de
 actividad solar.} La distinción importa: \citeA{caldas_2024_exogenas} sí
 incorporan descriptores de clima espacial como variables de entrada, pero
-informan un desempeño agregado y no desagregan por nivel de actividad. Es
-llamativo,
-porque la actividad solar gobierna la incertidumbre dominante del régimen LEO
+informan un desempeño agregado y no desagregan por nivel de actividad. La
+omisión es relevante, porque la actividad solar gobierna la incertidumbre dominante del régimen LEO
 (Sección~\ref{sec:densidad}). Los resultados publicados son, en consecuencia,
 promedios sobre condiciones heterogéneas, y un promedio puede ocultar que un
-método gana holgadamente en un régimen y pierde en otro. Este es el eje
+método obtiene una ventaja amplia en un régimen y pierde en otro. Este es el eje
 diferencial del trabajo.
 
 \textbf{La validación estadística está mayormente ausente.} Las mejoras se
 reportan como porcentajes puntuales, sin intervalos de confianza ni pruebas de
-hipótesis, y a veces sobre un puñado de objetos. Incorporar un protocolo
-estadístico explícito no es un refinamiento cosmético: es lo que permite
+hipótesis, y a veces sobre un número reducido de objetos. Incorporar un protocolo
+estadístico explícito no es un refinamiento formal: es lo que permite
 distinguir una ventaja real de una fluctuación de muestreo.
 
 \textbf{La elección de métricas dificulta la interpretación física.} Reportar
