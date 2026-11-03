@@ -652,3 +652,39 @@ Levit y Marshall + Oltrogge y Ramrath), 1.5 (corregida: no usan F10.7), 2.2 (amp
 - *Conditional physics-informed deep operator networks* y *Orbit Determination Using PINNs*
   (AIAA SciTech 2025) — sin obtener.
 - `pi_neural_odes_orbit_propagation` — la descarga devolvió HTML, reintentar.
+
+---
+
+# RONDA 3 — Verdad externa: órbita precisa de Sentinel-1A (2026-11-02)
+
+Metadatos verificados contra Crossref; contenido verificado contra el resumen del editor
+(vía OpenAlex). Texto completo **no leído**: ScienceDirect, TU Delft, TUM y BORIS bloquean la
+descarga automática. Ambos son de acceso abierto (híbrido), así que Franco puede bajarlos a mano.
+
+## §R3.1 Peter et al. (2017) — *Sentinel-1A – First precise orbit determination results* · `VERIFICADO (resumen)`
+
+Adv. Space Res. 60(5), 879-892, DOI 10.1016/j.asr.2017.05.034.
+
+- Cita textual del resumen: «The orbit accuracy requirements are given as 5 cm in 3D».
+- La órbita se determina con GPS de doble frecuencia a bordo. **No hay técnica independiente**
+  (DORIS, SLR) para validarla: la validación es por comparación entre soluciones del Copernicus
+  POD Quality Working Group. Tras corregir un error de geometría, el sesgo radial quedó por
+  debajo de 5 mm y el requisito de 5 cm en 3D se cumple.
+- **Uso en la memoria:** cap. 3, RF3 — requisito de exactitud de la órbita precisa.
+
+## §R3.2 Fernández et al. (2022) — *Copernicus Sentinel-1 POD reprocessing campaign* · `VERIFICADO (resumen)`
+
+Adv. Space Res. 70(2), 249-267, DOI 10.1016/j.asr.2022.04.036. Licencia CC BY-NC-ND 4.0.
+
+- Cita textual del resumen: «The mean orbit consistency between all orbit solutions is below
+  1 cm in 3D RMS for the entire mission time interval for both satellites».
+- **Ojo:** es consistencia entre cinco soluciones independientes, no exactitud contra una
+  verdad externa. En la memoria se escribe «consistencia», no «exactitud».
+- Relevancia: los `AUX_POEORB` de la misión completa que se descargan hoy provienen de esta
+  campaña de reprocesamiento (ESA, «Full Mission Reprocessing 2021», página de Copernicus del
+  13-04-2021).
+- **Uso en la memoria:** cap. 3, RF3.
+
+**Fuente oficial complementaria (no citada en la memoria):** ESA/Copernicus y el registro AWS
+Open Data `s1-orbits` declaran para POEORB «accuracy requirement of 5 cm in 3D RMS, but typically
+below 1 cm», con latencia de 20 días.

@@ -1318,8 +1318,509 @@ y se decidió no citarlo como evidencia.
 \chapter{Identificación de Requisitos}
 \label{cap:requisitos}
 
+Los requisitos que se identifican en este capítulo son las condiciones que el
+sistema experimental debe cumplir para que la comparación entre las cuatro
+soluciones sea válida: qué datos admite, qué funciones resuelve y
+qué propiedades debe garantizar para que una diferencia de error entre dos
+métodos pueda atribuirse al método y no al procedimiento de medida.
+
+\section{Origen de los requisitos}
+\label{sec:req_origen}
+
+Los requisitos no se definen en abstracto: cada uno se deriva de una de tres
+fuentes, y la Sección~\ref{sec:req_trazabilidad} indica de cuál procede.
+
+La primera es la \textbf{pregunta de investigación}. La pregunta exige que la comparación se haga
+únicamente con el histórico público de TLEs, estratificada por actividad solar y
+frente al propagador estándar de la industria; de ahí se derivan restricciones
+sobre los datos y sobre la forma de evaluar.
+
+La segunda son los \textbf{huecos identificados en el estado del arte}
+(Sección~\ref{sec:sintesis}). Si el aporte consiste en segmentar por régimen
+solar, aplicar un protocolo estadístico explícito y medir en el marco solidario
+al satélite, el sistema experimental debe hacer posibles esas tres operaciones.
+
+La tercera son los \textbf{riesgos metodológicos} que la propia revisión y el
+análisis preliminar de los datos pusieron de manifiesto: la circularidad entre
+el método evaluado y la verdad de referencia, la contaminación de las ventanas
+por maniobras, la sensibilidad de las PINNs al balance entre términos de la
+pérdida (Sección~\ref{sec:patologias}) y los errores silenciosos en la
+conversión entre marcos de referencia. A ellos se suman dos riesgos propios de
+la medición: la dependencia entre ventanas de evaluación próximas y la
+coexistencia en el documento de cifras obtenidas sobre ventanas de datos
+distintas. Varios de los requisitos no funcionales responden a uno de esos
+riesgos en particular.
+
+Una cuarta fuente, de otro orden, es el \textbf{alcance} del trabajo: un único
+satélite y recursos de cómputo de uso personal.
+
+Los requisitos se identifican con un prefijo según su tipo: de datos (RD),
+funcionales (RF) y no funcionales (RNF).
+
+\section{Requisitos de datos}
+\label{sec:req_datos}
+
+\textbf{RD1. Datos exclusivamente públicos.} Todas las entradas del sistema
+deben provenir de fuentes de acceso abierto y gratuito: los elementos orbitales
+del catálogo de \emph{space-track.org} y CelesTrak, las series de índices de
+clima espacial de CelesTrak, el modelo gravitatorio EGM96 y el producto de órbita
+precisa de Sentinel-1A, este último usado solo para acotar el error de la
+referencia (RF3). No se admiten datos del operador ni productos de acceso
+restringido. La cláusula «únicamente el histórico público de TLEs» de la pregunta
+de investigación se aplica a la información que reciben los métodos evaluados:
+ninguno usa otra entrada que los elementos del catálogo. El requisito garantiza,
+además, que el estudio sea reproducible por terceros.
+
+\textbf{RD2. Cobertura de los regímenes de actividad solar.} La ventana
+temporal debe contener días suficientes en los regímenes bajo y alto de F10.7,
+que son los que contrastan las hipótesis, y en el régimen medio para su
+descripción. La ventana adoptada, la vida útil completa del
+satélite, cumple esta condición: abarca desde el mínimo entre los ciclos 24 y 25
+hasta el máximo del ciclo 25 (Tabla~\ref{tab:f107}).
+
+\textbf{RD3. Índices de actividad observados, no pronosticados.} La segmentación
+por régimen debe hacerse con los valores observados de F10.7. El archivo de
+CelesTrak distribuye observaciones y pronósticos en una misma serie, y mezclarlos
+asignaría ventanas a un régimen que no ocurrió.
+
+\textbf{RD4. Identificación y exclusión de maniobras.} El sistema debe detectar
+las maniobras de mantenimiento orbital y excluir de la evaluación toda ventana
+que contenga alguna. Una maniobra introduce en la trayectoria un cambio que
+ningún método de predicción puede anticipar a partir de los datos previos, y su
+efecto se confundiría con el error del método. El requisito no es marginal en
+este caso: la serie de SAOCOM-1A registra 193 maniobras en ocho años
+(Sección~\ref{sec:saocom}).
+
+\textbf{RD5. Ventanas de evaluación sin superposición.} Las ventanas sobre las
+que se mide el error no deben solaparse dentro de un mismo horizonte, de modo que
+ninguna observación de error se cuente dos veces. La ausencia de superposición no
+garantiza por sí sola la independencia estadística: ventanas próximas comparten
+condiciones de actividad solar, y esa dependencia temporal debe tratarla el
+protocolo estadístico (RF6). La Tabla~\ref{tab:ventanas} recoge el número de
+ventanas sin superposición y sin maniobras disponibles en la ventana de datos
+adoptada. El caso más restrictivo es el de los regímenes medio y alto a siete
+días.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|R{1.0}|R{1.0}|R{1.0}|R{1.0}|}
+\hline
+\textbf{Horizonte} & \textbf{Bajo} & \textbf{Medio} & \textbf{Alto} \\
+\hline
+1 día & 1.426 & 492 & 780 \\
+\hline
+3 días & 431 & 129 & 214 \\
+\hline
+7 días & 155 & 41 & 46 \\
+\hline
+\end{tabularx}
+\caption{Ventanas de evaluación sin superposición y sin maniobras por régimen de
+actividad solar y horizonte, sobre la ventana de datos del 8 de octubre de 2018
+al 15 de septiembre de 2026. Elaboración propia.}
+\label{tab:ventanas}
+\end{table}
+
+\section{Requisitos funcionales}
+\label{sec:req_funcionales}
+
+\textbf{RF1. Cuatro soluciones con una interfaz común.} El sistema debe
+implementar SGP4, el ajuste por lotes con propagador numérico, el MLP sin término
+físico y la PINN de modo que las cuatro reciban la misma entrada --- los
+elementos orbitales publicados antes de la época inicial de la ventana --- y
+produzcan la misma salida: el vector de posición del satélite en cada instante
+del horizonte evaluado.
+
+\textbf{RF2. Verdad de referencia derivada.} Ante la ausencia de efemérides de
+precisión públicas para SAOCOM-1A, el sistema debe construir una trayectoria de
+referencia a partir de los propios elementos del catálogo. Para ello debe
+emplear los elementos anteriores \emph{y posteriores} a cada ventana, es decir,
+resolver un problema de suavizado y no de predicción.
+
+\textbf{RF3. Cuantificación del error de la referencia.} Como la verdad de
+referencia es derivada, el sistema debe estimar cuánto se aparta de una
+trayectoria verdaderamente precisa. Para ello se aplica el mismo procedimiento
+de construcción a un satélite heliosíncrono que sí publica su órbita precisa
+---~Sentinel-1A, con efemérides de órbita precisa de libre acceso~--- y se
+compara la referencia derivada con esa órbita. El requisito de exactitud de esas
+efemérides es de 5\,cm en tres dimensiones \cite{peter_2017_sentinel1}, y la
+serie reprocesada para toda la misión muestra una consistencia entre soluciones
+independientes inferior a 1\,cm \cite{fernandez_2022_sentinel1}. Frente a
+errores de predicción del orden del kilómetro \cite{caldas_2024_survey}, esa
+órbita puede tratarse como exacta.
+
+\textbf{RF4. Error en el marco solidario al satélite.} El sistema debe expresar
+el error de posición en sus tres componentes ---~\emph{along-track},
+\emph{cross-track} y radial~--- y no solo como distancia agregada. La
+transformación exige convertir los vectores desde el marco en que los entrega
+SGP4 a un marco inercial común y, desde este, al marco local del satélite.
+
+\textbf{RF5. Estratificación por régimen y horizonte.} Cada ventana debe quedar
+etiquetada con el régimen de actividad solar de su época inicial y evaluarse en
+los horizontes de uno, tres y siete días.
+
+\textbf{RF6. Protocolo estadístico.} El sistema debe calcular intervalos de
+confianza por \emph{bootstrap} para el error de cada método en cada combinación
+de régimen y horizonte, aplicar la prueba de Wilcoxon de rangos con signo a las
+comparaciones pareadas dentro de un mismo régimen y contrastar la interacción que
+plantea H2 entre regímenes, con corrección por comparaciones múltiples. Como el
+contraste de H2 compara grupos de ventanas distintos, no admite una prueba
+pareada; la prueba concreta y su forma de tratar la dependencia temporal se fijan
+en el Capítulo~\ref{cap:desarrollo}, antes de examinar los resultados. El ajuste
+por lotes se informa con los mismos intervalos de confianza, como referencia de lo
+que logra un método clásico sobre los mismos datos.
+
+\textbf{RF7. Estudios de ablación.} El sistema debe permitir variar, sin
+modificar el resto del procedimiento, el peso $\lambda$ del término físico de la
+PINN (Ecuación~\ref{eq:pinn_loss}), el volumen de datos de entrenamiento
+disponible y el horizonte de predicción.
+
+\textbf{RF8. Registro del costo computacional.} El sistema debe registrar el
+tiempo de cómputo de ajuste o entrenamiento y de predicción de cada solución, y el hardware empleado. El costo es parte de la comparación: un método aprendido
+que iguale a uno clásico en precisión, pero requiera reentrenarse con frecuencia,
+no es equivalente en la práctica.
+
+\textbf{RF9. Insumos para la cadencia de reentrenamiento.} El sistema debe
+conservar las épocas de publicación de cada elemento orbital y la serie diaria
+de régimen de actividad solar, de modo que pueda cruzarse la frecuencia de
+llegada de datos nuevos con la persistencia de cada régimen.
+
+\section{Requisitos no funcionales}
+\label{sec:req_no_funcionales}
+
+\textbf{RNF1. Causalidad.} Ningún método evaluado puede usar información
+posterior a la época inicial de la ventana que predice. Es el requisito que
+resuelve la circularidad mencionada en la Sección~\ref{sec:req_origen}: la
+verdad de referencia y el ajuste por lotes comparten maquinaria, porque ambos
+ajustan un propagador numérico a elementos del catálogo, pero no comparten
+información. La referencia dispone de información posterior al inicio de la ventana; el
+método evaluado, no. Sin
+esa separación, el ajuste por lotes coincidiría con la referencia por
+construcción y la comparación carecería de significado.
+
+\textbf{RNF2. Equidad de la comparación.} Las cuatro soluciones deben evaluarse
+sobre las mismas ventanas, con la misma verdad de referencia, las mismas
+métricas y, en el caso de los métodos aprendidos, la misma partición de datos y
+las mismas semillas. Una diferencia de error solo es atribuible al método si
+todo lo demás es idéntico.
+
+\textbf{RNF3. Corrección verificable de las transformaciones de marco.} Toda
+conversión entre marcos de referencia debe estar acompañada de pruebas
+automáticas. El requisito responde a un riesgo medido y no a una precaución
+genérica: omitir la conversión entre el marco propio de SGP4 y un marco inercial
+introduce en SAOCOM-1A, para un elemento de noviembre de 2024, un error de
+41,7\,km que no altera la norma del vector de
+posición, de modo que pasa inadvertido en cualquier comprobación basada en
+distancias al centro de la Tierra.
+
+\textbf{RNF4. Parámetros leídos de los datos.} Ningún parámetro orbital del
+satélite debe codificarse en el software a partir de la documentación de misión;
+todos deben obtenerse de los elementos descargados. La
+Sección~\ref{sec:saocom} muestra que ambas fuentes difieren en más de doce
+kilómetros de altitud media. Las constantes físicas, por su parte, deben
+derivarse de su fuente primaria: el coeficiente $J_2$ se obtiene del modelo
+gravitatorio EGM96 y no se transcribe.
+
+\textbf{RNF5. Reproducibilidad.} Cada resultado debe poder regenerarse desde los
+datos públicos con el código del repositorio del trabajo. Para ello, cada
+ejecución registra la versión de los datos, la configuración y la semilla
+empleadas.
+
+\textbf{RNF6. Trazabilidad de las cifras.} Toda cifra que se informe en esta
+memoria debe poder rastrearse hasta la ejecución que la produjo y la ventana de
+datos sobre la que se calculó. El requisito evita que coexistan en el documento
+valores obtenidos sobre ventanas de datos distintas.
+
+\textbf{RNF7. Viabilidad con recursos de uso personal.} El sistema debe poder
+ejecutarse en un equipo de uso personal, sin infraestructura de cómputo en la
+nube. La restricción es coherente con el problema: el volumen de datos de un
+único satélite es reducido, y un método que exigiera infraestructura dedicada
+para predecir la órbita de un solo objeto difícilmente sería competitivo frente
+a SGP4.
+
+\section{Trazabilidad de los requisitos}
+\label{sec:req_trazabilidad}
+
+La Tabla~\ref{tab:req_trazabilidad} vincula cada requisito con la fuente de la
+que se deriva y con la hipótesis o el componente del aporte que hace posible.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|R{0.55}|R{1.25}|R{1.2}|}
+\hline
+\textbf{Requisito} & \textbf{Fuente} & \textbf{Hace posible} \\
+\hline
+RD1 & Pregunta de investigación & Reproducibilidad del estudio \\
+\hline
+RD2, RD3, RF5 & Hueco: ausencia de estratificación por actividad solar & H1, H2 y H3 \\
+\hline
+RD4, RD5 & Riesgo: contaminación por maniobras y dependencia entre ventanas próximas & Validez del protocolo estadístico \\
+\hline
+RF1, RNF2 & Pregunta de investigación & Comparación entre las cuatro soluciones \\
+\hline
+RF2, RF3, RNF1 & Riesgo: circularidad entre método y referencia & Validez de la verdad de referencia \\
+\hline
+RF4 & Hueco: métricas sin interpretación física & Métrica principal de H1--H3 \\
+\hline
+RNF3 & Riesgo: errores silenciosos en la conversión de marcos & Validez de la métrica principal \\
+\hline
+RF6 & Hueco: ausencia de validación estadística & Contraste de H1, H2 y H3 \\
+\hline
+RF7 & Riesgo: patologías de entrenamiento de las PINNs & Interpretabilidad de un resultado negativo \\
+\hline
+RF8, RF9 & Eje adicional: costo operativo y cadencia de reentrenamiento & Comparación de costo y OE6 \\
+\hline
+RNF7 & Alcance del trabajo & Viabilidad con recursos de uso personal \\
+\hline
+RNF4, RNF5, RNF6 & Riesgo: cifras de ventanas o fuentes no intercambiables & Verificabilidad de los resultados \\
+\hline
+\end{tabularx}
+\caption{Trazabilidad entre cada requisito, su origen y lo que hace posible.
+Elaboración propia.}
+\label{tab:req_trazabilidad}
+\end{table}
+
 \chapter{Objetivos}
 \label{cap:objetivos}
+
+Este capítulo formaliza lo que el Capítulo~1 planteó como pregunta de
+investigación. Enuncia el objetivo general y los objetivos específicos, desarrolla
+las tres hipótesis con el contraste que corresponde a cada una y define las
+variables del estudio y la metodología de trabajo con la que se abordan.
+
+\section{Objetivo general}
+\label{sec:obj_general}
+
+Evaluar empíricamente si la ventaja de una red neuronal informada por la física
+sobre el propagador SGP4 en la predicción orbital de SAOCOM-1A depende del régimen
+de actividad solar, y si esa dependencia es atribuible al término físico de la
+red y no a su capacidad expresiva.
+
+El objetivo no plantea si una PINN puede predecir órbitas LEO a partir de TLEs
+\cite{mahmud_2026_pinn} ni si SGP4 puede superarse
+\cite{levit_2011_tle,acciarini_2025_dsgp4}, preguntas que la literatura ya
+respondió, sino \emph{dónde} se sostiene la ventaja de la PINN sobre SGP4 y
+\emph{por qué}.
+
+\section{Objetivos específicos}
+\label{sec:obj_especificos}
+
+\begin{enumerate}
+	\item[\textbf{OE1.}] \textbf{Construir el conjunto de evaluación.} Obtener el
+	histórico público de elementos orbitales de SAOCOM-1A y la serie de F10.7,
+	detectar las maniobras y extraer ventanas de evaluación sin superposición y libres
+de maniobras, etiquetadas por régimen de actividad solar y horizonte.
+
+	\item[\textbf{OE2.}] \textbf{Construir y acotar la verdad de referencia.}
+	Derivar una trayectoria de referencia sin fuga de información hacia los
+	métodos evaluados y cuantificar su error sobre un satélite con órbita precisa
+	publicada.
+
+	\item[\textbf{OE3.}] \textbf{Implementar las cuatro soluciones} sobre una
+	misma interfaz de evaluación: SGP4, ajuste por lotes con propagador numérico,
+	MLP sin término físico y PINN con el residuo de la
+	Ecuación~\ref{eq:dinamica}.
+
+	\item[\textbf{OE4.}] \textbf{Medir el desempeño} de cada solución en error
+	\emph{along-track}, \emph{cross-track} y radial, y en costo computacional, para
+	cada combinación de régimen solar y horizonte.
+
+	\item[\textbf{OE5.}] \textbf{Contrastar H1, H2 y H3} con el protocolo
+	estadístico definido antes de examinar los resultados, y complementar el
+	contraste con los estudios de ablación sobre el peso del término físico, el
+	volumen de datos y el horizonte.
+
+	\item[\textbf{OE6.}] \textbf{Caracterizar la cadencia de reentrenamiento.}
+	Cruzar la frecuencia de llegada de nuevos elementos orbitales con la
+	persistencia de los regímenes de actividad solar para estimar cada cuánto
+	debería reentrenarse un modelo aprendido. Es el eje adicional que se planteó en
+	la Sección~\ref{sec:sintesis}, y tiene carácter exploratorio: no lleva
+	hipótesis asociada.
+\end{enumerate}
+
+Los objetivos OE1 a OE3 construyen el sistema experimental cuyos requisitos se
+identificaron en el Capítulo~\ref{cap:requisitos}; OE4 y OE5 producen y
+contrastan los resultados, y OE6 amplía el análisis hacia el costo operativo.
+
+El ajuste por lotes con propagador numérico no interviene en las hipótesis. Su
+papel es situar la magnitud de cualquier ventaja de la PINN frente a lo que
+logra un método clásico sobre los mismos datos. Si sus comparaciones entran en el
+contraste formal se decide al fijar el protocolo.
+
+\section{Hipótesis}
+\label{sec:obj_hipotesis}
+
+Las tres hipótesis se enunciaron en el Capítulo~1. Aquí se desarrollan con la
+magnitud que mide cada una, el contraste que la pone a prueba y lo que
+significaría refutarla. En las tres, la magnitud de interés es la diferencia de
+error \emph{along-track} entre SGP4 y el método aprendido, calculada en cada
+ventana:
+\begin{equation}\label{eq:diferencia}
+	d_i^{M} = e_i^{\text{SGP4}} - e_i^{M}, \qquad M \in \{\text{PINN}, \text{MLP}\},
+\end{equation}
+donde $e_i$ es la magnitud del error \emph{along-track} en la ventana $i$: su
+valor absoluto en un instante del horizonte o un resumen sobre todo el horizonte,
+elección que se especifica en el Capítulo~\ref{cap:desarrollo}. Un valor
+positivo indica que el método $M$ predice mejor que SGP4 en esa ventana. Aunque
+las hipótesis se enuncian sobre la diferencia media, la prueba concreta puede
+contrastar un desplazamiento de la distribución; esa precisión también se fija
+en el Capítulo~\ref{cap:desarrollo}.
+
+\subsection{H1: la línea de base}
+
+\textbf{Enunciado.} En condiciones de actividad solar baja (F10.7 por debajo de
+120\,sfu), la PINN no presenta ventaja sobre SGP4 en error \emph{along-track}
+medio para horizontes de uno a siete días.
+
+\textbf{Contraste.} Dentro del régimen bajo y para cada horizonte, se contrasta
+si la distribución de $d_i^{\text{PINN}}$ está desplazada hacia valores
+positivos. Al tratarse de los dos métodos evaluados sobre las mismas ventanas, la
+comparación es pareada.
+
+\textbf{Lectura de los resultados.} H1 se sostiene si no se detecta una ventaja
+significativa de la PINN en el régimen bajo. Se refuta si la PINN supera a SGP4
+también en ese régimen. Una refutación no invalidaría el trabajo, pero cambiaría
+la lectura de H2: la ventaja dejaría de ser propia de la actividad alta para pasar
+a ser general, y lo relevante sería si \emph{crece} con la actividad.
+
+H1 se formula en sentido conservador porque SGP4 es un modelo afinado durante
+décadas contra el catálogo real \cite{vallado_2006_sgp4}, y cabe esperar que en actividad baja la parte del movimiento que deja sin
+explicar sea menor.
+
+\subsection{H2: la hipótesis principal}
+
+\textbf{Enunciado.} La ventaja de la PINN sobre SGP4 en error \emph{along-track}
+depende del régimen de actividad solar: la diferencia media de error entre ambos
+métodos es mayor en ventanas de actividad alta (por encima de 150\,sfu) que en
+ventanas de actividad baja, con significancia estadística.
+
+\textbf{Contraste.} Se contrasta si la distribución de $d_i^{\text{PINN}}$ en el
+régimen alto está desplazada hacia valores mayores que en el régimen bajo. Es una
+diferencia entre diferencias: no basta con que la PINN supere a SGP4 en
+actividad alta, sino que la ventaja debe ser mayor allí que en actividad baja.
+Como compara grupos de ventanas distintos, el contraste es entre muestras
+independientes; la prueba concreta, y el modo en que trata la dependencia temporal entre ventanas
+próximas, se especifican en el Capítulo~\ref{cap:desarrollo}. El tamaño de
+efecto mínimo que se considera relevante se determina mediante un análisis de potencia sobre resultados
+preliminares.
+
+\textbf{Fundamento físico.} A 400\,km de altitud, el error que introduce el
+desconocimiento del clima espacial supera al que introduce el uso de TLEs
+\cite{oltrogge_2014_tle}, y los índices geomagnéticos se predicen mal
+incluso con un día de anticipación \cite{parker_2024_gannon}. Si la PINN
+aprende la parte del movimiento que SGP4 no modela, esa parte debería pesar más
+cuando la atmósfera se aparta de lo previsto, es decir, en actividad alta.
+
+\textbf{Lectura de los resultados.} H2 se refuta si la ventaja de la PINN no difiere entre regímenes, ya sea porque
+es uniforme o porque no existe en ninguno, y también si resulta mayor en
+actividad baja. En todos los casos el resultado sería informativo, porque indicaría que la
+estratificación por actividad solar, ausente en la literatura, no altera la
+conclusión agregada.
+
+\subsection{H3: el control}
+
+\textbf{Enunciado.} El MLP sin término físico no reproduce esa dependencia: su
+desempeño relativo a SGP4 no mejora al aumentar la actividad solar.
+
+\textbf{Contraste.} Se aplica a $d_i^{\text{MLP}}$ el mismo contraste que en
+H2. Que ese contraste no resulte significativo no basta por sí solo para
+sostener H3: el protocolo que se especifica en el Capítulo~\ref{cap:desarrollo}
+debe precisar cómo se compara la dependencia de ambos métodos.
+
+\textbf{Lectura de los resultados.} H3 es la que permite atribuir un eventual
+resultado positivo de H2 al residuo físico. Si el MLP reprodujera la misma
+dependencia, la ventaja de la PINN en actividad alta podría deberse a la
+capacidad expresiva de la red y no a la física que se le impone. Este control es más estricto que verificar que una red sin término físico rinda
+peor que la PINN en términos globales, comparación que \citeA{mahmud_2026_pinn}
+reportan frente a un LSTM base.
+
+\subsection{Combinaciones de resultados}
+
+Las hipótesis no se interpretan por separado. La
+Tabla~\ref{tab:combinaciones} resume qué conclusión admite cada combinación de
+resultados de H2 y H3.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|R{0.6}|R{0.6}|R{1.8}|}
+\hline
+\textbf{H2} & \textbf{H3} & \textbf{Conclusión que admite} \\
+\hline
+Se sostiene & Se sostiene & La ventaja de la PINN depende del régimen solar y es compatible con atribuirla al término físico. \\
+\hline
+Se sostiene & Se refuta & La ventaja depende del régimen, pero también la exhibe una red sin física: no puede atribuirse al residuo físico. \\
+\hline
+Se refuta & Se sostiene & Ninguno de los dos métodos aprendidos muestra una ventaja dependiente del régimen. \\
+\hline
+Se refuta & Se refuta & Solo el MLP muestra la dependencia; el término físico no la explica y podría incluso limitarla. \\
+\hline
+\end{tabularx}
+\caption{Conclusiones que admite cada combinación de resultados de H2 y H3.
+Elaboración propia.}
+\label{tab:combinaciones}
+\end{table}
+
+Como se anticipó en la Sección~\ref{sec:patologias}, un resultado negativo de la
+PINN no distingue por sí solo entre un planteamiento físico que no aporta y un
+entrenamiento fallido. La ablación sobre $\lambda$ (RF7) es la que permite
+separar ambos casos.
+
+\section{Variables del estudio}
+\label{sec:obj_variables}
+
+\textbf{Variables independientes.} El método de predicción, con cuatro niveles;
+el régimen de actividad solar según F10.7, con tres niveles de medición (bajo,
+por debajo de 120\,sfu; medio, entre 120 y 150\,sfu; alto, por encima de
+150\,sfu), de los que el medio no interviene en el contraste de H1--H3 y su
+conservación como nivel descriptivo se decide al fijar el protocolo; y el
+horizonte de predicción, con tres niveles (uno, tres y siete días).
+
+\textbf{Variable dependiente principal.} El error \emph{along-track}, en
+kilómetros. Es la componente dominante del error de propagación y la que crece
+con la edad del elemento orbital (Sección~\ref{sec:clasica}).
+
+\textbf{Variables dependientes secundarias.} Los errores \emph{cross-track} y
+radial, y el costo computacional de ajuste o entrenamiento y de predicción.
+
+\textbf{Variables de ablación.} El peso $\lambda$ del término físico de la
+PINN, el volumen de datos de entrenamiento disponible y, de forma transversal,
+el horizonte.
+
+\textbf{Variables controladas.} El satélite, la fuente de los datos, el conjunto
+de ventanas, la verdad de referencia y, para los métodos aprendidos, la partición
+de datos y las semillas.
+
+\section{Metodología de trabajo}
+\label{sec:obj_metodologia}
+
+El trabajo sigue un enfoque empírico y cuantitativo, propio de una comparativa de
+soluciones: las conclusiones se obtienen de medir el desempeño de cada solución
+sobre los mismos datos, no de comparar sus características \emph{a priori}. Se organiza en cuatro fases, cada una de las cuales depende de la anterior.
+
+\begin{enumerate}
+	\item \textbf{Datos} (OE1). Descarga, depuración, detección de maniobras y
+	construcción de las ventanas de evaluación.
+	\item \textbf{Referencia y protocolo} (OE2 y preparación de OE5). Construcción
+	de la verdad de referencia, cuantificación de su error y definición del
+	protocolo estadístico. La prueba, la corrección por comparaciones múltiples y
+	el tratamiento de la dependencia temporal se establecen en esta fase, antes de
+	disponer de resultados, para que no se elijan a la vista de los datos. El
+	tamaño de efecto mínimo relevante se determina después, con un análisis de
+	potencia sobre resultados preliminares, y siempre antes del contraste
+	definitivo.
+	\item \textbf{Implementación} (OE3). Desarrollo de las cuatro soluciones
+	sobre la interfaz común, con pruebas automáticas de los componentes físicos y de las transformaciones de
+	marco.
+	\item \textbf{Experimentación y análisis} (OE4 a OE6). Ejecución de la
+	comparación y de los estudios de ablación, contraste de las hipótesis y
+	análisis de la cadencia de reentrenamiento.
+\end{enumerate}
+
+El desarrollo de cada fase y sus resultados se presentan en el
+Capítulo~\ref{cap:desarrollo}, y su discusión frente a cada hipótesis, en el
+Capítulo~\ref{cap:conclusiones}.
 
 \chapter{Desarrollo del trabajo}
 \label{cap:desarrollo}

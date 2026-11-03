@@ -56,3 +56,11 @@ Plantilla LATEX TFE TFM UNIR/
 # PDFs de papers con copyright (Elsevier, AIAA, Springer, IEEE).
 # Quedan locales para trabajar; al repo solo van las fichas y el .bib.
 memoria/fuentes/*.pdf
+
+# Auxiliares de compilacion de LaTeX (tectonic -k)
+memoria/*.aux
+memoria/*.bbl
+memoria/*.lof
+memoria/*.lot
+memoria/*.out
+memoria/*.toc
