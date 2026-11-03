@@ -657,11 +657,11 @@ Levit y Marshall + Oltrogge y Ramrath), 1.5 (corregida: no usan F10.7), 2.2 (amp
 
 # RONDA 3 — Verdad externa: órbita precisa de Sentinel-1A (2026-11-02)
 
-Metadatos verificados contra Crossref; contenido verificado contra el resumen del editor
-(vía OpenAlex). Texto completo **no leído**: ScienceDirect, TU Delft, TUM y BORIS bloquean la
-descarga automática. Ambos son de acceso abierto (híbrido), así que Franco puede bajarlos a mano.
+Metadatos verificados contra Crossref. Contenido verificado primero contra el resumen del editor
+(vía OpenAlex) y después contra el **texto completo** (2026-11-02), que Franco descargó a mano
+porque ScienceDirect bloquea la descarga automática. PDFs en `memoria/fuentes/` (excluidos de git).
 
-## §R3.1 Peter et al. (2017) — *Sentinel-1A – First precise orbit determination results* · `VERIFICADO (resumen)`
+## §R3.1 Peter et al. (2017) — *Sentinel-1A – First precise orbit determination results* · `VERIFICADO`, texto completo
 
 Adv. Space Res. 60(5), 879-892, DOI 10.1016/j.asr.2017.05.034.
 
@@ -670,9 +670,12 @@ Adv. Space Res. 60(5), 879-892, DOI 10.1016/j.asr.2017.05.034.
   (DORIS, SLR) para validarla: la validación es por comparación entre soluciones del Copernicus
   POD Quality Working Group. Tras corregir un error de geometría, el sesgo radial quedó por
   debajo de 5 mm y el requisito de 5 cm en 3D se cumple.
+- Texto completo, §2: el requisito de 5 cm en 3D corresponde al producto NTC (no crítico en
+  tiempo), es decir, el que se distribuye como `AUX_POEORB`; el NRT pide 10 cm en 2D.
+- PDF: `memoria/fuentes/peter2017_sentinel1a_pod.pdf`.
 - **Uso en la memoria:** cap. 3, RF3 — requisito de exactitud de la órbita precisa.
 
-## §R3.2 Fernández et al. (2022) — *Copernicus Sentinel-1 POD reprocessing campaign* · `VERIFICADO (resumen)`
+## §R3.2 Fernández et al. (2022) — *Copernicus Sentinel-1 POD reprocessing campaign* · `VERIFICADO`, texto completo
 
 Adv. Space Res. 70(2), 249-267, DOI 10.1016/j.asr.2022.04.036. Licencia CC BY-NC-ND 4.0.
 
@@ -683,6 +686,10 @@ Adv. Space Res. 70(2), 249-267, DOI 10.1016/j.asr.2022.04.036. Licencia CC BY-NC
 - Relevancia: los `AUX_POEORB` de la misión completa que se descargan hoy provienen de esta
   campaña de reprocesamiento (ESA, «Full Mission Reprocessing 2021», página de Copernicus del
   13-04-2021).
+- Texto completo, §1: «The orbit accuracy requirement is given as a maximum of 5 cm in 3D RMS»
+  para el producto NTC; las conclusiones reiteran que todas las soluciones quedan por debajo de
+  1 cm 3D RMS.
+- PDF: `memoria/fuentes/fernandez2022_sentinel1_pod_reprocessing.pdf`.
 - **Uso en la memoria:** cap. 3, RF3.
 
 **Fuente oficial complementaria (no citada en la memoria):** ESA/Copernicus y el registro AWS
